@@ -187,26 +187,22 @@ axis_label_priority_between <- function(x, y) {
     axis_label_priority_between(mid, y))
 }
 
-reshape_add_margins = function(df, vars, margins = TRUE, margin_nm = "(all)") {
+reshape_add_margins = function (df, vars, margins = TRUE) {
   margin_vars <- reshape_margins(vars, margins)
-  if (length(margin_vars) == 0) {
+  if (length(margin_vars) == 0)
     return(df)
-  }
-  add_all <- function(x) {
+  addAll <- function(x) {
     x <- addNA(x, TRUE)
-    factor(x, levels = c(levels(x), margin_nm), exclude = NULL)
+    factor(x, levels = c(levels(x), "(all)"), exclude = NULL)
   }
   vars <- unique0(unlist(margin_vars))
-  df[vars] <- lapply(df[vars], add_all)
+  df[vars] <- lapply(df[vars], addAll)
   rownames(df) <- NULL
-  margin_dfs <- lapply(
-    margin_vars,
-    function(vars) {
-      df[vars] <- rep(list(factor(margin_nm)), length(vars))
-      df
-    }
-  )
-  vec_rbind(!!!margin_dfs)
+  margin_dfs <- lapply(margin_vars, function(vars) {
+    df[vars] <- rep(list(factor("(all)")), length(vars))
+    df
+  })
+  vec_rbind0(!!!margin_dfs)
 }
 
 reshape_margins = function(vars, margins = NULL) {
@@ -563,4 +559,18 @@ on_load(
     is_ggproto <- getFromNamespace("is_ggproto", asNamespace("ggplot2"))
   }
 )
+
+check_facet_vars <- function(..., name) {
+  vars_names <- c(...)
+  reserved_names <- c("PANEL", "ROW", "COL", "SCALE_X", "SCALE_Y")
+  problems <- intersect(vars_names, reserved_names)
+  if (length(problems) == 0) {
+    return(invisible())
+  }
+  cli::cli_abort(c(
+    "{.val {problems}} {?is/are} not {?an/} allowed name{?/s} for faceting variables.",
+    i = "Change the name of your data columns to not be {.or {.str {reserved_names}}}."
+  ), call = call2(name))
+}
+
 # nocov end

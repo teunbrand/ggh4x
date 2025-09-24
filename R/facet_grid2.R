@@ -190,94 +190,69 @@ FacetGrid2 <- ggproto(
   vars_combine = function(...) {
     combine_vars(...)
   },
-  compute_layout = function(data, params, self) {
-
+  compute_layout = function(self, data, params) {
     rows <- params$rows
     cols <- params$cols
+
+    check_facet_vars(names(rows), names(cols), name = snake_class(self))
+
     dups <- intersect(names(rows), names(cols))
     if (length(dups) > 0) {
       cli::cli_abort(c(
-        "Facetting variables can only appear in {.arg rows} or \\
-        {.arg cols}, not both.",
-        i = "Duplicated variables: {.val dups}"
-      ))
+        "Faceting variables can only appear in {.arg rows} or {.arg cols}, not both.",
+        "i" = "Duplicated variables: {.val {dups}}"
+      ), call = call2(snake_class(self)))
     }
 
-    # Use `self$vars_combine` instead of `combine_vars`
-    base_rows <- self$vars_combine(data, params$plot_env, rows,
-                                   drop = params$drop)
+    base_rows <- self$vars_combine(data, params$plot_env, rows, drop = params$drop)
     if (!params$as.table) {
-      rev_order <- function(x) {factor(x, levels = rev(ulevels(x)))}
+      rev_order <- function(x) factor(x, levels = rev(ulevels(x)))
       base_rows[] <- lapply(base_rows, rev_order)
     }
-    # Use `self$vars_combine` instead of `combine_vars`
-    base_cols <- self$vars_combine(data, params$plot_env, cols,
-                                   drop = params$drop)
+    base_cols <- self$vars_combine(data, params$plot_env, cols, drop = params$drop)
     base <- df.grid(base_rows, base_cols)
 
     if (nrow(base) == 0) {
-      out <- data_frame0(
+      return(data_frame0(
         PANEL   = factor(1L),
         ROW     = 1L,
         COL     = 1L,
         SCALE_X = 1L,
         SCALE_Y = 1L
-      )
-      return(out)
+      ))
     }
 
-    # Adding margins
-    base <- reshape_add_margins(base, list(names(rows), names(cols)),
-                                params$margins)
+    # Add margins
+    base <- reshape_add_margins(base, list(names(rows), names(cols)), params$margins)
     base <- unique0(base)
 
-    if (!params$render_empty) {
-      universe <- self$vars_combine(data, params$plot_env, c(rows, cols),
-                              drop = params$drop)
+    # Handle empty rendering
+    if (!(params$render_empty %||% TRUE)) {
+      universe <- self$vars_combine(data, params$plot_env, c(rows, cols), drop = params$drop)
       render <- vec_in(base, universe)
     } else {
       render <- rep(TRUE, nrow(base))
     }
 
-    # Create panel info
+    # Create panel info dataset
     panel <- id(base, drop = TRUE)
     panel <- factor(panel, levels = seq_len(attr(panel, "n")))
 
-    rows <- if (!length(names(rows))) {
-      rep(1L, length(panel))
-    } else {
-      id(base[names(rows)], drop = TRUE)
-    }
-    cols <- if (!length(names(cols))) {
-      rep(1L, length(panel))
-    } else {
-      id(base[names(cols)], drop = TRUE)
-    }
+    rows <- if (!length(names(rows))) rep(1L, length(panel)) else id(base[names(rows)], drop = TRUE)
+    cols <- if (!length(names(cols))) rep(1L, length(panel)) else id(base[names(cols)], drop = TRUE)
 
-    panels <- data_frame0(PANEL = panel, ROW = rows, COL = cols, base,
-                          .render = render)
+    panels <- data_frame0(PANEL = panel, ROW = rows, COL = cols, base, .render = render)
     panels <- panels[order(panels$PANEL), , drop = FALSE]
     rownames(panels) <- NULL
 
     # Support for independent argument
+    panels$SCALE_X <- 1L
     if (params$free$x) {
-      if (params$independent$x) {
-        panels$SCALE_X <- seq_nrow(panels)
-      } else {
-        panels$SCALE_X <- panels$COL
-      }
-    } else {
-      panels$SCALE_X <- 1L
+      panels$SCALE_X <- if (params$independent$x) seq_nrow(panels) else panels$COL
     }
-
+    panels$SCALE_Y <- 1L
     if (params$free$y) {
-      if (params$independent$y) {
-        panels$SCALE_Y <- seq_nrow(panels)
-      } else {
-        panels$SCALE_Y <- panels$ROW
-      }
-    } else {
-      panels$SCALE_Y <- 1L
+      panels$SCALE_Y <- if (params$independent$y) seq_nrow(panels) else panels$ROW
     }
     panels
   },
