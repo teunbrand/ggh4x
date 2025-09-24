@@ -63,7 +63,7 @@ facet_nested <- function(
   scales = "fixed",
   space  = "fixed",
   axes   = "margins",
-  remove_labels = "none",
+  axis.labels = "all",
   independent = "none",
   shrink = TRUE,
   labeller = "label_value",
@@ -76,7 +76,8 @@ facet_nested <- function(
   resect = unit(0, "mm"),
   render_empty = TRUE,
   strip = "nested",
-  bleed = NULL
+  bleed = NULL,
+  remove_labels = deprecated()
 ) {
   strip <- resolve_strip(strip)
   if (!is.null(bleed)) {
@@ -110,11 +111,13 @@ facet_nested <- function(
   )
 
   new_grid_facets(
-    rows, cols,
-    scales, space, axes, remove_labels, independent,
-    shrink, labeller, as.table, switch,
-    drop, margins, render_empty, strip,
+    rows = rows, cols = cols,
+    scales = scales, space = space, axes = axes, axis_labels = axis.labels,
+    indy = independent,
+    shrink = shrink, labeller = labeller, as.table = as.table, switch = switch,
+    drop = drop, margins = margins, render_empty = render_empty, strip = strip,
     params = params,
+    rmlab = remove_labels,
     super = FacetNested
   )
 }

@@ -5,7 +5,7 @@ grab_axis <- function(gt, where = "b") {
 }
 
 test_that("facet_grid2 can duplicate axes and remove labels", {
-  test <- p + facet_grid2(vs ~ am, axes = "all", remove_labels = "y")
+  test <- p + facet_grid2(vs ~ am, axes = "all", axis.labels = "all_x")
   test <- ggplotGrob(test)
 
   b <- grab_axis(test, "b")
@@ -100,10 +100,10 @@ test_that("facet_grid2 warns about inappropriate arguments", {
   )
   expect_snapshot_warning(
     facet_grid2(vs ~ am, independent = "x", scales = "free_x",
-                remove_labels = "x")
+                axis.labels = "all_y")
   )
   expect_snapshot_warning(
     facet_grid2(vs ~ am, independent = "y", scales = "free_y",
-                remove_labels = "y")
+                axis.labels = "all_x")
   )
 })

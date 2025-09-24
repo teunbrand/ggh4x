@@ -67,20 +67,22 @@
 facet_wrap2 <- function(
   facets, nrow = NULL, ncol = NULL,
   scales = "fixed", axes = "margins",
-  remove_labels = "none",
+  axis.labels = "all",
   shrink = TRUE, labeller = "label_value",
   as.table = TRUE, drop = TRUE,
   dir = "h", strip.position = "top",
   trim_blank = TRUE,
-  strip = "vanilla"
+  strip = "vanilla",
+  remove_labels = deprecated()
 ) {
   new_wrap_facets(
-    facets, nrow, ncol,
-    scales, axes, remove_labels,
-    shrink, labeller,
-    as.table, drop, dir,
-    strip.position, strip,
-    trim_blank,
+    facets = facets, nrow = nrow, ncol = ncol,
+    scales = scales, axes = axes, axis_labels = axis.labels,
+    shrink = shrink, labeller = labeller,
+    as.table = as.table, drop = drop, dir = dir,
+    strip.position = strip.position, strip = strip,
+    trim_blank = trim_blank,
+    rmlab = remove_labels,
     super = FacetWrap2
   )
 }
@@ -89,27 +91,53 @@ facet_wrap2 <- function(
 
 new_wrap_facets <- function(
   facets, nrow, ncol,
-  scales, axes, rmlab,
+  scales, axes, axis_labels,
   shrink, labeller,
   as.table, drop, dir,
   strip.position, strip,
   trim_blank,
-  params = list(), super = FacetWrap2
+  params = list(), rmlab = deprecated(),
+  super = FacetWrap2,
+  call = caller_env()
 ) {
+
+
+  # Deal with deprecations
+  if (axes %in% c("x", "y")) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I('The `"x"` and `"y"` option for the `axes` argument'),
+      I('`"all_x"` or `"all_y"`'), env = call, user_env = caller_env(2)
+    )
+    axes <- switch(axes, x = "all_x", y = "all_y", axes)
+  }
+  if (lifecycle::is_present(rmlab)) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I("The `remove_labels` argument"),
+      I("`axis.labels`"), env = call, user_env = caller_env(2)
+    )
+    if (is.character(rmlab)) {
+      axis_labels <- switch(rmlab, none = "all", x = "all_y", y = "all_x", all = "margins")
+    } else if (is.logical(rmlab)) {
+      axis_labels <- !rmlab
+    }
+  }
+
   prototype <- facet_wrap(
     facets = facets, nrow = nrow, ncol = ncol,
     scales = scales, shrink = shrink, labeller = labeller,
-    as.table = as.table, drop = drop, dir = dir,
+    as.table = as.table, drop = drop, dir = dir, axes = axes,
+    axis.labels = axis_labels,
     strip.position = strip.position
   )$params
-  axes  <- .match_facet_arg(axes,   c("margins", "x", "y", "all"))
-  rmlab <- .match_facet_arg(rmlab,  c("none", "x", "y", "all"))
+
   strip <- resolve_strip(strip)
 
   dim <- if (trim_blank) NULL else c(prototype$nrow %||% NA, prototype$ncol %||% NA)
 
   # Make list of parameters
-  params <- c(prototype, params, list(dim = dim, axes = axes, rmlab = rmlab))
+  params <- c(prototype, params, list(dim = dim))
 
   ggproto(
     NULL, super,
@@ -211,8 +239,8 @@ FacetWrap2 <- ggproto(
     left[index]   <- axes$y$left[layout$SCALE_Y]
     right[index]  <- axes$y$right[layout$SCALE_Y]
 
-    repeat_x <- params$free$x | params$axes$x
-    repeat_y <- params$free$y | params$axes$y
+    repeat_x <- params$free$x | params$draw_axes$x
+    repeat_y <- params$free$y | params$draw_axes$y
 
     # Remove redundant axes if they don't need to be repeated
     if (!repeat_x) {
@@ -225,11 +253,11 @@ FacetWrap2 <- ggproto(
     }
 
     # Purge labels from redundant axes
-    if (params$axes$x && params$rmlab$x && !params$free$x) {
+    if (params$draw_axes$x && !params$axis_labels$x && !params$free$x) {
       top[-1, ] <- lapply(top[-1, ], purge_guide_labels)
       bottom[-nrow, ] <- lapply(bottom[-nrow, ], purge_guide_labels)
     }
-    if (params$axes$y && params$rmlab$y && !params$free$y) {
+    if (params$draw_axes$y && !params$axis_labels$y && !params$free$y) {
       left[, -1] <- lapply(left[, -1], purge_guide_labels)
       right[, -ncol] <- lapply(right[, -ncol], purge_guide_labels)
     }
@@ -416,7 +444,7 @@ purge_guide_labels <- function(guide) {
 }
 
 .match_facet_arg <- function(value, options, x = 2, y = 3, both = 4, neither = 1,
-                             nm = deparse(substitute(value))) {
+                             nm = deparse(substitute(value)), call = caller_env()) {
   if (is.logical(value) && length(value) == 1 && !is.na(value)) {
     if (value) {
       value <- options[both]
@@ -424,7 +452,7 @@ purge_guide_labels <- function(guide) {
       value <- options[neither]
     }
   } else {
-    value <- rlang::arg_match0(value, options, arg_nm = nm)
+    value <- rlang::arg_match0(value, options, arg_nm = nm, error_call = call)
   }
   list(
     x = any(value %in% options[c(x, both)]),

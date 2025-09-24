@@ -19,7 +19,7 @@ strip_layout <- function(p) {
 p <- ggplot(mtcars, aes(disp, drat)) + geom_point()
 
 test_that("facet_wrap2() builds correct output", {
-  wrap <- p + facet_wrap2(~cyl, axes = "all", remove_labels = "y")
+  wrap <- p + facet_wrap2(~cyl, axes = "all", axis.labels = "all_x")
 
   wrap_expected <- list(
     t = c(3, 3, 3),
@@ -48,7 +48,7 @@ nchildren <- function(gt, where) {
 }
 
 test_that("facet_wrap2() can some repeat axes", {
-  case <- p + facet_wrap2(am ~ cyl, axes = "x", dir = "v", ncol = 2)
+  case <- p + facet_wrap2(am ~ cyl, axes = "all_x", dir = "v", ncol = 2)
   ctrl <- p + facet_wrap2(am ~ cyl, axes = "margins", dir = "v", ncol = 2)
 
   case <- ggplotGrob(case)
@@ -85,10 +85,10 @@ test_that("facet_wrap2 respects aspect ratio", {
 })
 
 test_that("facet_wrap2() can remove some labels", {
-  case1 <- p + facet_wrap2(am~cyl, axes = "all", remove_labels = "y")
-  case2 <- p + facet_wrap2(am~cyl, axes = "all", remove_labels = "x")
+  case1 <- p + facet_wrap2(am~cyl, axes = "all", axis.labels = "all_x")
+  case2 <- p + facet_wrap2(am~cyl, axes = "all", axis.labels = "all_y")
   ctrl1 <- p + facet_wrap2(am~cyl, axes = "margins")
-  ctrl2 <- p + facet_wrap2(am~cyl, axes = "all", remove_labels = "none")
+  ctrl2 <- p + facet_wrap2(am~cyl, axes = "all", axis.labels = "all")
 
   # Convert to gtables
   case1 <- ggplotGrob(case1)

@@ -103,7 +103,7 @@ facet_grid2 <- function(
   scales = "fixed",
   space  = "fixed",
   axes   = "margins",
-  remove_labels = "none",
+  axis.labels = "all",
   independent = "none",
   shrink   = TRUE,
   labeller = "label_value",
@@ -112,13 +112,16 @@ facet_grid2 <- function(
   drop    = TRUE,
   margins = FALSE,
   render_empty = TRUE,
-  strip = "vanilla"
+  strip = "vanilla",
+  remove_labels = deprecated()
 ) {
   new_grid_facets(
-    rows, cols,
-    scales, space, axes, remove_labels, independent,
-    shrink, labeller, as.table, switch,
-    drop, margins, render_empty, strip,
+    rows = rows, cols = cols,
+    scales = scales, space = space, axes = axes, axis_labels = axis.labels,
+    indy = independent,
+    shrink = shrink, labeller = labeller, as.table = as.table, switch = switch,
+    drop = drop, margins = margins, render_empty = render_empty, strip = strip,
+    rmlab = remove_labels,
     super = FacetGrid2
   )
 }
@@ -127,27 +130,52 @@ facet_grid2 <- function(
 
 new_grid_facets <- function(
   rows, cols,
-  scales, space, axes, rmlab, indy,
+  scales, space, axes, axis_labels, indy,
   shrink, labeller, as.table, switch,
   drop, margins, render_empty, strip,
-  params = list(), super = FacetGrid2
+  params = list(), rmlab = deprecated(), super = FacetGrid2,
+  call = caller_env()
 ) {
+  # Deprecations
+  if (axes %in% c("x", "y")) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I('The `"x"` and `"y"` option for the `axes` argument'),
+      I('`"all_x"` or `"all_y"`'), env = call, user_env = caller_env(2)
+    )
+    axes <- switch(axes, x = "all_x", y = "all_y", axes)
+  }
+  if (lifecycle::is_present(rmlab)) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I("The `remove_labels` argument"),
+      I("`axis.labels`"), env = call, user_env = caller_env(2)
+    )
+    if (is.character(rmlab)) {
+      axis_labels <- switch(rmlab, none = "all", x = "all_y", y = "all_x", all = "margins")
+    } else if (is.logical(rmlab)) {
+      axis_labels <- !rmlab
+    }
+  }
+
+  prototype <- facet_grid(rows = rows, cols = cols)$params
+
   # Check arguments
   switch <- switch %||% "none"
   switch <- arg_match0(switch, c("none", "both", "x", "y"))
   labeller <- check_labeller(labeller)
-  axes  <- .match_facet_arg(axes,   c("margins", "x", "y", "all"))
-  free  <- .match_facet_arg(scales, c("fixed", "free_x", "free_y", "free"))
-  space <- .match_facet_arg(space,  c("fixed", "free_x", "free_y", "free"))
-  rmlab <- .match_facet_arg(rmlab,  c("none", "x", "y", "all"))
-  indy  <- .match_facet_arg(indy,   c("none", "x", "y", "all"))
+  free  <- .match_facet_arg(scales, c("fixed", "free_x", "free_y", "free"), call = call)
+  space <- .match_facet_arg(space,  c("fixed", "free_x", "free_y", "free"), call = call)
+  indy  <- .match_facet_arg(indy,   c("none", "x", "y", "all"), call = call)
+  axes  <- .match_facet_arg(axes, c("margins", "all_x", "all_y", "all"))
+  axis_labels <- .match_facet_arg(axis_labels, c("margins", "all_x", "all_y", "all"))
   strip <- resolve_strip(strip)
 
   # Validate axes drawing parameters
-  axis_params <- .validate_independent(indy, free, space, rmlab)
+  axis_params <- .validate_independent(indy, free, space, axis_labels, call = call)
 
   # Setup facet variables
-  facets <- facet_grid(rows = rows, cols = cols)$params[c("rows", "cols")]
+  facets <- prototype[c("rows", "cols")]
 
   # Make list of parameters
   params <- c(params, axis_params, list(
@@ -158,7 +186,7 @@ new_grid_facets <- function(
     as.table = as.table,
     switch = switch,
     drop = drop,
-    axes = axes,
+    draw_axes = axes,
     render_empty = !isFALSE(render_empty)
   ))
 
@@ -343,8 +371,8 @@ FacetGrid2 <- ggproto(
     left[position]   <- axes$y$left[position]
     right[position]  <- axes$y$right[position]
 
-    repeat_x <- params$independent$x | params$axes$x
-    repeat_y <- params$independent$y | params$axes$y
+    repeat_x <- params$independent$x | params$draw_axes$x
+    repeat_y <- params$independent$y | params$draw_axes$y
 
     # Remove redundant axes if they don't need to be repeated
     if (!repeat_x) {
@@ -357,11 +385,11 @@ FacetGrid2 <- ggproto(
     }
 
     # Purge labels from redundant axes
-    if (params$axes$x && params$rmlab$x && !params$independent$x) {
+    if (params$draw_axes$x && !params$axis_labels$x && !params$independent$x) {
       top[-1, ]       <- lapply(top[-1, ],       purge_guide_labels)
       bottom[-nrow, ] <- lapply(bottom[-nrow, ], purge_guide_labels)
     }
-    if (params$axes$y && params$rmlab$y && !params$independent$y) {
+    if (params$draw_axes$y && !params$axis_labels$y && !params$independent$y) {
       left[, -1]     <- lapply(left[, -1],     purge_guide_labels)
       right[, -ncol] <- lapply(right[, -ncol], purge_guide_labels)
     }
@@ -410,51 +438,53 @@ FacetGrid2 <- ggproto(
 
 # Helpers -----------------------------------------------------------------
 
-.validate_independent <- function(independent, free, space_free, rmlab) {
+.validate_independent <- function(independent, free, space_free, axis_labels, call = caller_env()) {
   if (independent$x) {
     if (!free$x) {
       cli::cli_abort(
-        "{.field x} cannot be independent if scales are not free."
+        "{.field x} cannot be independent if scales are not free.",
+        call = call
       )
     }
     if (space_free$x) {
       cli::cli_warn(c(
         "{.field x} cannot have free space if axes are independent.",
         i = "Overriding {.arg space} for {.field x} to {.val FALSE}."
-      ))
+      ), call = call)
       space_free$x <- FALSE
     }
-    if (rmlab$x) {
+    if (!axis_labels$x) {
       cli::cli_warn(c(
         "x-axes must be labelled if they are independent.",
-        i = "Overriding {.arg remove_labels} for {.field x} to {.val FALSE}."
-      ))
-      rmlab$x <- FALSE
+        i = "Overriding {.arg axis.labels} for {.field x} to {.val TRUE}."
+      ), call = call)
+      axis_labels$x <- TRUE
     }
   }
   if (independent$y) {
     if (!free$y) {
       cli::cli_abort(
-        "{.field y} cannot be independent if scales are not free."
+        "{.field y} cannot be independent if scales are not free.",
+        call = call
       )
     }
     if (space_free$y) {
       cli::cli_warn(c(
         "{.field y} cannot have free space if axes are independent.",
         i = "Overriding {.arg space} for {.field y} to {.val FALSE}."
-      ))
+      ), call = call)
       space_free$y <- FALSE
     }
-    if (rmlab$y) {
+    if (!axis_labels$y) {
       cli::cli_warn(c(
         "y-axes must be labelled if they are independent.",
-        i = "Overriding {.arg remove_labels} for {.field y} to {.val FALSE}."
-      ))
-      rmlab$y <- FALSE
+        i = "Overriding {.arg axis.labels} for {.field y} to {.val TRUE}."
+      ), call = call)
+      axis_labels$y <- TRUE
     }
   }
   list(independent = independent,
        free = free,
        space_free = space_free,
-       rmlab = rmlab)
+       axis_labels = axis_labels)
 }
