@@ -87,4 +87,18 @@ test_that("facet_manual can assume layouts", {
   expect_equal(unname(panels$r), unname(strips$r) - 3)
 })
 
+test_that("facet_manual maps NA and ordered faceting variables to panels", {
+  df_na <- data.frame(
+    x = 1:3,
+    y = 1:3,
+    a = c("x", "y", NA),
+    b = ordered(c("1", "2", "3"))
+  )
+  p <- ggplot(df_na, aes(x, y)) +
+    geom_point() +
+    facet_manual(vars(a, b), design = matrix(1:3, nrow = 1))
+  ld <- layer_data(p)
+  expect_equal(ld$PANEL, factor(1:3))
+})
+
 # Visual tests ------------------------------------------------------------

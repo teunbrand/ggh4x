@@ -176,9 +176,8 @@ FacetNested <- ggproto(
     if (nrow(facet_vals) == 0) {
       data$PANEL <- -1
     } else {
-      facet_vals[] <- lapply(facet_vals[], as.factor)
-      facet_vals[] <- lapply(facet_vals[], addNA, ifany = TRUE)
-      layout[]     <- lapply(layout[], as.factor)
+      facet_vals[] <- lapply(facet_vals[], as_unordered_factor)
+      layout[]     <- lapply(layout[], as_unordered_factor)
       keys <- join_keys(facet_vals, layout,
                         by = vars[vars %in% names(facet_vals)])
       data$PANEL <- layout$PANEL[match(keys$x, keys$y)]

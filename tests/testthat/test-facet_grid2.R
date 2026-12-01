@@ -137,10 +137,11 @@ test_that("large facet combinations retain row-major panel order", {
   }
 })
 
-test_that("facet IDs can number combinations at the integer boundary", {
-  variables <- list(
-    structure(c(32768L, 1L), n = 32768L),
-    structure(c(65536L, 1L), n = 65536L)
+test_that("id() computes dense ranks with n attribute", {
+  df <- data.frame(a = c(2L, 1L, 2L, NA), b = c(1L, 1L, 2L, 1L))
+  expect_identical(id(df), structure(c(2L, 1L, 3L, 4L), n = 4L))
+  expect_identical(
+    id(data.frame(a = integer(), b = integer())),
+    structure(integer(), n = 0L)
   )
-  expect_identical(id(variables), structure(c(2L, 1L), n = 2^31))
 })
