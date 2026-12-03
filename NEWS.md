@@ -1,5 +1,7 @@
 # ggh4x (development version)
 
+* Fixed strip sizing and outside spacing in `strip_split()` for incomplete
+  wrapped facet layouts (#209).
 * Incorporated `from_theme()` in many default aesthetics, allow the new layer
   defaults to be controlled from the theme (#210)
 * New `save_plot()` function that wraps `ggsave()` but automatically defaults
