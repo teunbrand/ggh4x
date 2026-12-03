@@ -227,18 +227,21 @@ StripSplit <- ggproto(
       strip  <- strips$x$top$grobs
       table  <- strips$x$top[c("t", "b", "l", "r")]
       stripnames  <- paste0("strip-t-", seq_along(strip))
-      stripheight <- split_heights_cm(strip, table$t)
       where <- pos_cols$t[table$t] - 1
       if (!inside$x) {
         where <- where - 1
-        for (i in rev(unique(where))) {
-          panels <- gtable_add_rows(panels, padding, i)
+        padding_positions <- sort(unique(where))
+        for (w in rev(padding_positions)) {
+          panels <- gtable_add_rows(panels, padding, w)
         }
-        where <- where + match(where, unique(where)) - 1
+        where <- where + match(where, padding_positions) - 1
       }
-      for (w in rev(unique(where))) {
+      locations <- sort(unique(where))
+      stripheight <- split_heights_cm(strip, where)
+      for (j in rev(seq_along(locations))) {
+        w <- locations[j]
         i <- which(where == w)
-        panels <- gtable_add_rows(panels, stripheight[i[1]], w)
+        panels <- gtable_add_rows(panels, stripheight[j], w)
         panels <- gtable_add_grob(
           panels, strip[i], name = stripnames[i],
           t = where[i] + 1, l = pos_cols$l[table$l][i], r = pos_cols$r[table$r][i],
@@ -252,18 +255,21 @@ StripSplit <- ggproto(
       strip  <- strips$x$bottom$grobs
       table  <- strips$x$bottom[c("t", "b", "l", "r")]
       stripnames  <- paste0("strip-b-", seq_along(strip))
-      stripheight <- split_heights_cm(strip, table$t)
       where <- pos_cols$b[table$b]
       if (!inside$x) {
         where <- where + 1
-        for (i in rev(unique(where))) {
-          panels <- gtable_add_rows(panels, padding, i)
+        padding_positions <- sort(unique(where))
+        for (w in rev(padding_positions)) {
+          panels <- gtable_add_rows(panels, padding, w)
         }
-        where <- where + match(where, unique(where))
+        where <- where + match(where, padding_positions)
       }
-      for (w in rev(unique(where))) {
+      locations <- sort(unique(where))
+      stripheight <- split_heights_cm(strip, where)
+      for (j in rev(seq_along(locations))) {
+        w <- locations[j]
         i <- which(where == w)
-        panels <- gtable_add_rows(panels, stripheight[i[1]], w)
+        panels <- gtable_add_rows(panels, stripheight[j], w)
         panels <- gtable_add_grob(
           panels, strip[i], name = stripnames[i],
           t = where[i] + 1, l = pos_cols$l[table$l][i], r = pos_cols$r[table$r][i],
@@ -279,17 +285,20 @@ StripSplit <- ggproto(
       strip  <- strips$y$left$grobs
       table  <- strips$y$left[c("t", "b", "l", "r")]
       stripnames <- paste0("strip-l-", seq_along(strip))
-      stripwidth <- split_widths_cm(strip, table$l)
       where <- pos_rows$l[table$l] - 2
       if (!inside$y) {
-        for (i in unique(where)) {
-          panels <- gtable_add_cols(panels, padding, i)
+        padding_positions <- sort(unique(where))
+        for (w in rev(padding_positions)) {
+          panels <- gtable_add_cols(panels, padding, w)
         }
-        where <- where + match(where, unique(where)) - 1
+        where <- where + match(where, padding_positions) - 1
       }
-      for (w in rev(unique(where))) {
+      locations <- sort(unique(where))
+      stripwidth <- split_widths_cm(strip, where)
+      for (j in rev(seq_along(locations))) {
+        w <- locations[j]
         i <- which(where == w)
-        panels <- gtable_add_cols(panels, stripwidth[i[1]], w)
+        panels <- gtable_add_cols(panels, stripwidth[j], w)
         panels <- gtable_add_grob(
           panels, strip[i], name = stripnames[i],
           t = pos_rows$t[table$t][i], b = pos_rows$b[table$b][i],
@@ -306,18 +315,21 @@ StripSplit <- ggproto(
       strip  <- strips$y$right$grobs
       table  <- strips$y$right[c("t", "b", "l", "r")]
       stripnames <- paste0("strip-r-", seq_along(strip))
-      stripwidth <- split_widths_cm(strip, table$r)
       where <- pos_rows$r[table$r]
       if (!inside$y) {
         where <- where + 1
-        for (i in rev(unique(where))) {
-          panels <- gtable_add_cols(panels, padding, i)
+        padding_positions <- sort(unique(where))
+        for (w in rev(padding_positions)) {
+          panels <- gtable_add_cols(panels, padding, w)
         }
-        where <- where + match(where, unique(where))
+        where <- where + match(where, padding_positions)
       }
-      for (w in rev(unique(where))) {
+      locations <- sort(unique(where))
+      stripwidth <- split_widths_cm(strip, where)
+      for (j in rev(seq_along(locations))) {
+        w <- locations[j]
         i <- which(where == w)
-        panels <- gtable_add_cols(panels, stripwidth[i[1]], w)
+        panels <- gtable_add_cols(panels, stripwidth[j], w)
         panels <- gtable_add_grob(
           panels, strip[i], name = stripnames[i],
           t = pos_rows$t[table$t][i], b = pos_rows$b[table$b][i],
