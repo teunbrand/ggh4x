@@ -1,5 +1,7 @@
 # ggh4x (development version)
 
+* Themed strips now accept S3 theme elements such as
+  `ggtext::element_markdown()` (#216).
 * Incorporated `from_theme()` in many default aesthetics, allow the new layer
   defaults to be controlled from the theme (#210)
 * New `save_plot()` function that wraps `ggsave()` but automatically defaults

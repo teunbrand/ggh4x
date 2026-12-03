@@ -195,6 +195,8 @@ validate_element_list <- function(elem, prototype = "element_text") {
   }
   is_blank <- vapply(elem, is_theme_element, type = "blank", logical(1))
   is_proto <- vapply(elem, is_theme_element, type = gsub("^element_", "", prototype), logical(1))
+  # Extensions can still supply S3 theme elements.
+  is_proto <- is_proto | vapply(elem, inherits, logical(1), what = prototype)
   is_null  <- vapply(elem, is.null,  logical(1))
   invalid <- !(is_blank | is_proto | is_null)
   if (any(invalid)) {
@@ -218,7 +220,7 @@ inherit_element <- function(child, parent) {
     return(parent)
   }
 
-  if (!is_theme_element(child) && !is_theme_element(parent)) {
+  if (!inherits(child, "element") && !inherits(parent, "element")) {
     return(child)
   }
 
@@ -233,7 +235,8 @@ inherit_element <- function(child, parent) {
   if (inherits(child, "S7_object")) {
     prps <- S7::props(child)
     n <- names(prps)[vapply(prps, is.null, logical(1))]
-    prps[n] <- S7::props(parent)[n]
+    parent_props <- if (inherits(parent, "S7_object")) S7::props(parent) else parent
+    prps[n] <- parent_props[n]
     S7::props(child) <- prps
   } else {
     n <- names(child)[vapply(child, is.null, logical(1))]

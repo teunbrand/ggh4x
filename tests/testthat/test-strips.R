@@ -59,6 +59,32 @@ test_that("strip_themed inherits from theme", {
   expect_length(txt, 2)
 })
 
+test_that("strip_themed inherits between S3 and S7 text elements", {
+  text <- structure(
+    list(colour = NULL, margin = margin(b = 2), inherit.blank = FALSE),
+    class = c("custom_text", "element_text", "element")
+  )
+  strip <- strip_themed(text_x = list(text))
+
+  s3_parent <- text
+  s3_parent$colour <- "red"
+  s3_theme <- theme_get() + theme(strip.text.x.top = s3_parent)
+  s7_theme <- theme_get() + theme(strip.text.x.top = element_text(colour = "red"))
+  for (my_theme in list(s3_theme, s7_theme)) {
+    element <- strip$setup_elements(my_theme, "grid")$text$x$top[[1]]
+
+    expect_s3_class(element, "custom_text")
+    expect_equal(element$colour, "red")
+    expect_equal(element$margin, text$margin)
+  }
+
+  strip <- strip_themed(text_x = list(element_text(margin = margin(b = 2))))
+  element <- strip$setup_elements(s3_theme, "grid")$text$x$top[[1]]
+  expect_true(is_theme_element(element, "text"))
+  expect_equal(element$colour, "red")
+  expect_equal(element$margin, text$margin)
+})
+
 test_that("strip_themed uses by_layer arguments correctly", {
   individ <- strip_themed(
     background_y = elem_list_rect(fill = c("green", "blue")),
