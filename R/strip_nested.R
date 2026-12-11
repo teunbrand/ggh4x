@@ -107,6 +107,19 @@ StripNested <- ggproto(
 
   params = list(bleed = FALSE),
 
+  build_strip = function(self, data, labeller, theme, horizontal,
+                         params, layout) {
+    if (identical(params$clip, "inherit")) {
+      clip <- calc_element("strip.clip", theme)[[1]] %||% "inherit"
+      modes <- c("on", "off", "inherit")
+      params$clip <- modes[pmatch(clip, modes, nomatch = 3L)]
+    }
+
+    ggproto_parent(Strip, self)$build_strip(
+      data, labeller, theme, horizontal, params, layout
+    )
+  },
+
   assemble_strip = function(self, labels, position, elements,
                             params, layout) {
     # Use regular strip assembly if strip is monolayered
