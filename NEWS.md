@@ -2,6 +2,8 @@
 
 * Incorporated `from_theme()` in many default aesthetics, allow the new layer
   defaults to be controlled from the theme (#210)
+* Nested strips use the plot theme's `strip.clip` setting when the strip
+  clipping mode is `"inherit"` (#212).
 * New `save_plot()` function that wraps `ggsave()` but automatically defaults
   its size to innate dimensions set by `force_panelsizes()` or the new 
   `theme(panel.widths, panel.heights)` settings (#187).
