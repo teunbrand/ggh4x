@@ -305,6 +305,12 @@ Strip <- ggproto(
 
     elem <- self$elements
 
+    if (is.null(params$clip)) {
+      modes <- c("on", "off", "inherit")
+      clip <- calc_element("strip.clip", theme)[[1]] %||% "inherit"
+      params$clip <- modes[pmatch(clip, modes, nomatch = 3L)]
+    }
+
     if (horizontal) {
       top    <- self$assemble_strip(labels, "top",    elem, params, layout)
       bottom <- self$assemble_strip(labels, "bottom", elem, params, layout)
