@@ -85,8 +85,8 @@ Strip <- ggproto(
     )
     # Strip placement theme elements
     inside <- list(
-      "x" = calc_element("strip.placement.x", theme) %||% "inside" == "inside",
-      "y" = calc_element("strip.placement.y", theme) %||% "inside" == "inside"
+      "x" = (calc_element("strip.placement.x", theme) %||% "inside") == "inside",
+      "y" = (calc_element("strip.placement.y", theme) %||% "inside") == "inside"
     )
     padding <- calc_element(
       paste0("strip.switch.pad.", if (type == "wrap") "wrap" else "grid"),
