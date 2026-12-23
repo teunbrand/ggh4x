@@ -74,7 +74,7 @@ NULL
 #'   )
 #' )
 strip_themed <- function(
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   text_x = NULL,
   text_y = NULL,
@@ -84,10 +84,9 @@ strip_themed <- function(
   by_layer_y = FALSE
 ) {
 
-  params <- list(
-    clip = arg_match0(clip, c("on", "off", "inherit")),
-    size = arg_match0(size, c("constant", "variable"))
-  )
+  check_option(clip, c("on", "off", "inherit"), allow_null = TRUE)
+  check_option(size, c("constant", "variable"))
+  params <- list(clip = clip, size = size)
 
   given_elements = list(
     text_x = validate_element_list(text_x, "element_text"),

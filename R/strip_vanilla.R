@@ -5,8 +5,8 @@
 #' Strips with the style of vanilla ggplot2.
 #'
 #' @param clip A `character(1)` that controls whether text labels are clipped to
-#'   the background boxes. Can be either `"inherit"` (default), `"on"` or
-#'   `"off"`.
+#'   the background boxes. Can be either `"inherit"`, `"on"` or
+#'   `"off"`. `NULL` (default) will lookup the theme's `strip.clip` setting.
 #' @param size A `character(1)` stating that the strip margins in different
 #'   layers remain `"constant"` or are `"variable"`.
 #'
@@ -38,11 +38,10 @@
 #'   vars(short, long),
 #'   strip = strip_vanilla(size = "variable")
 #' )
-strip_vanilla <- function(clip = "inherit", size = "constant") {
-  params <- list(
-    clip = arg_match0(clip, c("on", "off", "inherit")),
-    size = arg_match0(size, c("constant", "variable"))
-  )
+strip_vanilla <- function(clip = NULL, size = "constant") {
+  check_option(clip, c("on", "off", "inherit"), allow_null = TRUE)
+  check_option(size, c("constant", "variable"))
+  params <- list(clip = clip, size = size)
 
   ggproto(
     NULL, Strip,
