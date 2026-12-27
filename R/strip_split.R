@@ -151,6 +151,7 @@ StripSplit <- ggproto(
     }
 
     # Setup some parameters/functions
+    params$clip <- resolve_strip_clip(params$clip, theme)
     positions <- params$position
     labels    <- match.fun(labeller)
     elem      <- self$elements

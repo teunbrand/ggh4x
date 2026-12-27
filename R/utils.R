@@ -59,6 +59,16 @@ check_option <- function(x, options, ..., allow_null = FALSE, arg = caller_arg(x
   }
 }
 
+# Looks up the clipping in the theme if a strip doesn't specify it
+resolve_strip_clip <- function(clip, theme) {
+  if (!is.null(clip)) {
+    return(clip)
+  }
+  modes <- c("on", "off", "inherit")
+  clip <- calc_element("strip.clip", theme)[[1]] %||% "inherit"
+  modes[pmatch(clip, modes, nomatch = 3L)]
+}
+
 # ggplot internals --------------------------------------------------------
 
 data_frame0 <- function(...) {data_frame(..., .name_repair = "minimal")}
