@@ -110,7 +110,7 @@ p <- ggplot(mpg, aes(displ, hwy)) +
 # Save plot to a temporary file
 tmp <- tempfile(fileext = ".png")
 save_plot(tmp, plot = p)
-#> [1] "/tmp/RtmpYeZKFy/file199e3d5eb4b5.png"
+#> [1] "/tmp/RtmpkP0F7u/file18ef23c6e29e.png"
 #> attr(,"width")
 #> [1] 4.490031
 #> attr(,"height")
