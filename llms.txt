@@ -1,0 +1,380 @@
+# ggh4x
+
+The ggh4x package is a ggplot2 extension package. It provides some
+utility functions that don’t entirely fit within the ‘grammar of
+graphics’ concept —they can be a bit hacky— but can nonetheless be
+useful in tweaking your ggplots. Examples include adjusting the sizes of
+facets, mapping multiple aesthetics to colours and specifying individual
+scales for facets. Besides this, it is also a small collection of geoms,
+facets, positions, guides and stats.
+
+## Installation
+
+You can install the most recent stable version of ggh4x from CRAN as
+follows:
+
+``` r
+
+install.packages("ggh4x")
+```
+
+Alternatively, you can install the development version from
+[GitHub](https://github.com/) with:
+
+``` r
+
+# install.packages("devtools")
+devtools::install_github("teunbrand/ggh4x")
+```
+
+## Overview
+
+There are a few topics explored in the package’s vignettes with
+examples. Links to these topics are below.
+
+- Options to tailor
+  [facets](https://teunbrand.github.io/ggh4x/articles/Facets.html),
+  including:
+  - Additional options for axis labelling and placement in [extended
+    facets](https://teunbrand.github.io/ggh4x/articles/Facets.html#extended-facets-1).
+  - [Nested
+    facets](https://teunbrand.github.io/ggh4x/articles/Facets.html#nested-facets)
+    that have strips that can span multiple panels.
+  - Custom layouts in [manual
+    facets](https://teunbrand.github.io/ggh4x/articles/Facets.html#manual-facets-1).
+  - More types of
+    [strips](https://teunbrand.github.io/ggh4x/articles/Facets.html#strips-1)
+    to use in facets.
+  - Adjusting the [position
+    scales](https://teunbrand.github.io/ggh4x/articles/Facets.html#position-scales)
+    on a per-panel basis.
+  - Varying the [size of
+    panels](https://teunbrand.github.io/ggh4x/articles/Facets.html#sizes)
+    without being limited to the global `aspect.ratio` or fixed
+    coordinates.
+- There are some [stat
+  layers](https://teunbrand.github.io/ggh4x/articles/Statistics.html)
+  that can make it easier to plot. These stat layers can:
+  - overlaying the [theoretical
+    density](https://teunbrand.github.io/ggh4x/articles/Statistics.html#theoretical-densities)
+    of several distributions, which are computed with the
+    **fitdistrplus** package.
+  - draw a trend line of your data with a [rolling
+    kernel](https://teunbrand.github.io/ggh4x/articles/Statistics.html#rolling-kernels).
+  - plainly [transform x and
+    y](https://teunbrand.github.io/ggh4x/articles/Statistics.html#function-x-y)
+    position in a group-wise manner.
+  - calculate [run-length
+    encodings](https://teunbrand.github.io/ggh4x/articles/Statistics.html#run-length-encoding)
+    of your data.
+
+## Example
+
+Below you’ll find an example that illustrates some of the features of
+ggh4x.
+
+``` r
+
+library(ggh4x)
+#> Loading required package: ggplot2
+library(scales)
+
+df <- transform(
+  iris, 
+  Nester = ifelse(Species == "setosa", "Short Leaves", "Long Leaves")
+)
+
+# Basic plot
+g <- ggplot(df, aes(Sepal.Width, Sepal.Length)) +
+  theme_classic() +
+  theme(strip.background = element_blank())
+
+# For making a plot with multiple colour scales, we'd first need to make layers
+# with alternative aesthetics. We'll choose a colour scale for every species.
+# This will produce a few warnings, as ggplot2 doesn't know how to deal with
+# the alternative aesthetics.
+g <- g + 
+  geom_point(aes(SW = Sepal.Width),
+             data = ~ subset(., Species == "setosa")) +
+  geom_point(aes(PL = Petal.Length),
+             data = ~ subset(., Species == "versicolor")) +
+  geom_point(aes(PW = Petal.Width),
+             data = ~ subset(., Species == "virginica"))
+#> Warning in geom_point(aes(SW = Sepal.Width), data = ~subset(., Species == :
+#> Ignoring unknown aesthetics: SW
+#> Warning in geom_point(aes(PL = Petal.Length), data = ~subset(., Species == :
+#> Ignoring unknown aesthetics: PL
+#> Warning in geom_point(aes(PW = Petal.Width), data = ~subset(., Species == :
+#> Ignoring unknown aesthetics: PW
+
+# These alternative aesthetics don't mean a lot until we add a multi-colour
+# scale to the plot. We need to specify our alternative aesthetics and colours
+# for every scale. Arguments provided as lists are passed on to individual 
+# scales.
+g <- g +
+  scale_colour_multi(
+    aesthetics = c("SW", "PL", "PW"),
+    name = list("Blue", "Pink", "Orange"),
+    colours = list(
+      brewer_pal(palette = "YlGnBu")(6),
+      brewer_pal(palette = "RdPu")(6),
+      brewer_pal(palette = "YlOrRd")(6)
+    ),
+    guide = guide_colorbar(barheight = unit(50, "pt"))
+  )
+g
+```
+
+![](reference/figures/README-multicolour-1.png)
+
+``` r
+
+# We can make a facet wherein duplicated strip labels are merged into one strip
+g <- g + 
+  facet_nested(~ Nester + Species, scales = "free",
+               nest_line = TRUE)
+
+# Like we did for colours, we might also want to set position scales for every
+# panel individually. We set these in the same order the facets appear in.
+position_scales <- list(
+  scale_x_reverse(guide = guide_axis(minor.ticks = TRUE)),
+  scale_x_continuous(labels = dollar, guide = guide_axis(cap = "both")),
+  scale_x_continuous(breaks = c(3, 4), expand = c(0,0))
+)
+
+# Adding the list of scales to the plot
+g <- g + facetted_pos_scales(x = position_scales)
+
+# Setting the sizes of panels individually
+size <- 2 / (1 + sqrt(5))
+g <- g + force_panelsizes(cols = c(1, size, size ^ 2), respect = TRUE)
+g
+```
+
+![](reference/figures/README-facets-1.png)
+
+## Dependency statement
+
+The ‘ggh4x’ package largely takes on the same dependencies as ‘ggplot2’
+to keep it on the lightweight side. There are two optional, suggested
+dependencies that are needed for
+[`guide_dendro()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+and
+[`stat_theodensity()`](https://teunbrand.github.io/ggh4x/reference/stat_theodensity.md),
+resp. ‘ggdendro’ and ‘fitdistrplus’, but these functions should send a
+prompt in interactive sessions to install the dependencies.
+
+## Footnote
+
+I would like to mention that there are also packages that do some
+similar things to what this package does.
+[facetscales](https://github.com/zeehio/facetscales) also has a facet
+function wherein scales can set per row/column. The
+[egg](https://github.com/jwdink/egg) package can also set panel sizes.
+The [lemon](https://github.com/stefanedwards/lemon) package also has
+options to tweak position axes. The
+[relayer](https://github.com/clauswilke/relayer) and
+[ggnewscale](https://github.com/cran/ggnewscale) packages also allow
+multiple colour scales in the same plot.
+
+Historically, many of these functions come from the
+[ggnomics](https://github.com/teunbrand/ggnomics) package, but have been
+moved here as a package independent of Bioconductor infrastructure.
+
+# Package index
+
+## Facets
+
+Extended facet functions with additional options to customise the strips
+and axes of the classic ‘wrap’ and ‘grid’ layouts.
+
+- [`facet_grid2()`](https://teunbrand.github.io/ggh4x/reference/facet_grid2.md)
+  : Extended grid facets
+- [`facet_wrap2()`](https://teunbrand.github.io/ggh4x/reference/facet_wrap2.md)
+  : Extended wrapped facets
+- [`facet_nested()`](https://teunbrand.github.io/ggh4x/reference/facet_nested.md)
+  : Layout panels in a grid with nested strips
+- [`facet_nested_wrap()`](https://teunbrand.github.io/ggh4x/reference/facet_nested_wrap.md)
+  : Ribbon of panels with nested strips.
+- [`facet_manual()`](https://teunbrand.github.io/ggh4x/reference/facet_manual.md)
+  : Manual layout for panels
+
+## Facet helpers
+
+Helper functions that can tweak the appearance of facet panels, the
+strips and position scales.
+
+- [`strip_vanilla()`](https://teunbrand.github.io/ggh4x/reference/strip_vanilla.md)
+  : Default strips
+- [`strip_themed()`](https://teunbrand.github.io/ggh4x/reference/strip_themed.md)
+  : Strip with themed boxes and texts
+- [`strip_nested()`](https://teunbrand.github.io/ggh4x/reference/strip_nested.md)
+  : Nested strips
+- [`strip_split()`](https://teunbrand.github.io/ggh4x/reference/strip_split.md)
+  **\[experimental\]** : Split strips
+- [`strip_tag()`](https://teunbrand.github.io/ggh4x/reference/strip_tag.md)
+  : Strips as tags
+- [`force_panelsizes()`](https://teunbrand.github.io/ggh4x/reference/force_panelsizes.md)
+  : Force a facetted plot to have specified panel sizes
+- [`facetted_pos_scales()`](https://teunbrand.github.io/ggh4x/reference/facetted_pos_scales.md)
+  : Set individual scales in facets
+- [`scale_x_facet()`](https://teunbrand.github.io/ggh4x/reference/scale_facet.md)
+  [`scale_y_facet()`](https://teunbrand.github.io/ggh4x/reference/scale_facet.md)
+  : Position scales for individual panels in facets
+
+## Position guides and scales
+
+Additional ways to organise and display the x- and y-axes.
+
+- [`guide_axis_logticks()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_manual()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_minor()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_nested()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_scalebar()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_truncated()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_colour()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_color()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_dendro()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`ggsubset()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`scale_x_dendrogram()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`scale_y_dendrogram()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  : Deprecated functions
+- [`scale_x_manual()`](https://teunbrand.github.io/ggh4x/reference/scale_x_manual.md)
+  [`scale_y_manual()`](https://teunbrand.github.io/ggh4x/reference/scale_x_manual.md)
+  **\[experimental\]** : Manual position scales
+- [`coord_axes_inside()`](https://teunbrand.github.io/ggh4x/reference/coord_axes_inside.md)
+  : Cartesian coordinates with interior axes
+
+## Colour scales and guide
+
+Two ways of mapping non-standard aesthetics to colour/fill scales and a
+legend of coloured text.
+
+- [`guide_stringlegend()`](https://teunbrand.github.io/ggh4x/reference/guide_stringlegend.md)
+  : String legend
+- [`scale_fill_multi()`](https://teunbrand.github.io/ggh4x/reference/scale_fill_multi.md)
+  [`scale_colour_multi()`](https://teunbrand.github.io/ggh4x/reference/scale_fill_multi.md)
+  : Multiple gradient colour scales
+- [`scale_listed()`](https://teunbrand.github.io/ggh4x/reference/scale_listed.md)
+  : Add a list of scales for non-standard aesthetics
+
+## Stats
+
+Statistical layers that perform a data transformation
+
+- [`stat_theodensity()`](https://teunbrand.github.io/ggh4x/reference/stat_theodensity.md)
+  : Fitted theoretical density
+- [`stat_difference()`](https://teunbrand.github.io/ggh4x/reference/stat_difference.md)
+  : Difference ribbon
+- [`stat_rollingkernel()`](https://teunbrand.github.io/ggh4x/reference/stat_rollingkernel.md)
+  : Rolling Kernel
+- [`stat_funxy()`](https://teunbrand.github.io/ggh4x/reference/stat_funxy.md)
+  [`stat_centroid()`](https://teunbrand.github.io/ggh4x/reference/stat_funxy.md)
+  [`stat_midpoint()`](https://teunbrand.github.io/ggh4x/reference/stat_funxy.md)
+  : Apply function to position coordinates
+- [`stat_rle()`](https://teunbrand.github.io/ggh4x/reference/stat_rle.md)
+  : Run length encoding
+
+## Geoms
+
+A small collection of geometry layers.
+
+- [`geom_pointpath()`](https://teunbrand.github.io/ggh4x/reference/geom_pointpath.md)
+  : Point Paths
+- [`geom_outline_point()`](https://teunbrand.github.io/ggh4x/reference/geom_outline_point.md)
+  : Points with outline
+- [`geom_polygonraster()`](https://teunbrand.github.io/ggh4x/reference/geom_polygonraster.md)
+  : Polygon parameterisation for rasters
+- [`geom_rectmargin()`](https://teunbrand.github.io/ggh4x/reference/geom_rectmargin.md)
+  [`geom_tilemargin()`](https://teunbrand.github.io/ggh4x/reference/geom_rectmargin.md)
+  : Rectangular rugs in the margins
+- [`geom_text_aimed()`](https://teunbrand.github.io/ggh4x/reference/geom_text_aimed.md)
+  : Aimed text
+- [`geom_box()`](https://teunbrand.github.io/ggh4x/reference/geom_box.md)
+  : Flexible rectangles
+
+## Positions
+
+Two position adjustments that can be added to layers.
+
+- [`position_disjoint_ranges()`](https://teunbrand.github.io/ggh4x/reference/position_disjoint_ranges.md)
+  : Segregating overlapping ranges
+- [`position_lineartrans()`](https://teunbrand.github.io/ggh4x/reference/position_lineartrans.md)
+  : Linearly transform coordinates
+
+## Miscellaneous
+
+Functions that don’t belong to a family of functions, may might be
+helpful in specific circumstances.
+
+- [`ggh4x_extensions`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`CoordAxesInside`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`FacetGrid2`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`FacetWrap2`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`FacetManual`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`FacetNested`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`FacetNestedWrap`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`GeomBox`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`GeomPointPath`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`GeomPointpath`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`GeomPolygonRaster`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`GeomRectMargin`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`GeomTileMargin`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`GeomTextAimed`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`GuideStringlegend`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`PositionDisjointRanges`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`PositionLinearTrans`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`StatDifference`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`StatFunxy`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`StatRle`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`StatRollingkernel`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`StatTheoDensity`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`Strip`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`StripThemed`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`StripNested`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  [`StripSplit`](https://teunbrand.github.io/ggh4x/reference/ggh4x_extensions.md)
+  : ggh4x extensions to ggplot2
+- [`theme_extensions`](https://teunbrand.github.io/ggh4x/reference/theme_extensions.md)
+  [`ggh4x_theme_elements`](https://teunbrand.github.io/ggh4x/reference/theme_extensions.md)
+  : Theme extensions
+- [`save_plot()`](https://teunbrand.github.io/ggh4x/reference/save_plot.md)
+  : Save a ggplot
+- [`help_secondary()`](https://teunbrand.github.io/ggh4x/reference/help_secondary.md)
+  : Secondary axis helper
+- [`center_limits()`](https://teunbrand.github.io/ggh4x/reference/center_limits.md)
+  : Center limits
+- [`element_part_rect()`](https://teunbrand.github.io/ggh4x/reference/element_part_rect.md)
+  : Partial rectangle theme element
+- [`guide_axis_logticks()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_manual()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_minor()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_nested()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_scalebar()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_truncated()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_colour()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_axis_color()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`guide_dendro()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`ggsubset()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`scale_x_dendrogram()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  [`scale_y_dendrogram()`](https://teunbrand.github.io/ggh4x/reference/deprecated.md)
+  : Deprecated functions
+- [`distribute_args()`](https://teunbrand.github.io/ggh4x/reference/distribute_args.md)
+  [`elem_list_text()`](https://teunbrand.github.io/ggh4x/reference/distribute_args.md)
+  [`elem_list_rect()`](https://teunbrand.github.io/ggh4x/reference/distribute_args.md)
+  : Element list constructors
+- [`weave_factors()`](https://teunbrand.github.io/ggh4x/reference/weave_factors.md)
+  : Bind together factors
+- [`sep_discrete()`](https://teunbrand.github.io/ggh4x/reference/sep_discrete.md)
+  : Separator for discrete grouped labels
+- [`at_panel()`](https://teunbrand.github.io/ggh4x/reference/at_panel.md)
+  : Constrain layer to panels
+
+# Articles
+
+### All vignettes
+
+- [Facets](https://teunbrand.github.io/ggh4x/articles/Facets.md):
+- [Introduction to
+  ggh4x](https://teunbrand.github.io/ggh4x/articles/ggh4x.md):
+- [Miscellaneous](https://teunbrand.github.io/ggh4x/articles/Miscellaneous.md):
+- [Statistics](https://teunbrand.github.io/ggh4x/articles/Statistics.md):
