@@ -133,9 +133,11 @@ facet_nested_wrap(
 
 - as.table:
 
-  If `TRUE`, the default, the facets are laid out like a table with
-  highest values at the bottom-right. If `FALSE`, the facets are laid
-  out like a plot with the highest value at the top-right.
+  **\[superseded\]** The `as.table` argument is now absorbed into the
+  `dir` argument via the two letter options. If `TRUE`, the facets are
+  laid out like a table with highest values at the bottom-right. If
+  `FALSE`, the facets are laid out like a plot with the highest value at
+  the top-right.
 
 - drop:
 
@@ -146,7 +148,12 @@ facet_nested_wrap(
 - dir:
 
   Direction: either `"h"` for horizontal, the default, or `"v"`, for
-  vertical.
+  vertical. When `"h"` or `"v"` will be combined with `as.table` to set
+  final layout. Alternatively, a combination of `"t"` (top) or `"b"`
+  (bottom) with `"l"` (left) or `"r"` (right) to set a layout directly.
+  These two letters give the starting position and the first letter
+  gives the growing direction. For example `"rt"` will place the first
+  panel in the top-right and starts filling in panels right-to-left.
 
 - strip.position:
 

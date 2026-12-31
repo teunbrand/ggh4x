@@ -51,7 +51,11 @@ coord_axes_inside(
 
   If `TRUE`, the default, adds a small expansion factor to the limits to
   ensure that data and axes don't overlap. If `FALSE`, limits are taken
-  exactly from the data or `xlim`/`ylim`.
+  exactly from the data or `xlim`/`ylim`. Giving a logical vector will
+  separately control the expansion for the four directions (top, left,
+  bottom and right). The `expand` argument will be recycled to length 4
+  if necessary. Alternatively, can be a named logical vector to control
+  a single direction, e.g. `expand = c(bottom = FALSE)`.
 
 - default:
 

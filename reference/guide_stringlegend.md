@@ -35,18 +35,23 @@ guide_stringlegend(
 
   A [`theme`](https://ggplot2.tidyverse.org/reference/theme.html) object
   to style the guide individually or differently from the plot's theme
-  settings. The `theme` argument in the guide overrides, and is combined
-  with, the plot's theme.
+  settings. The `theme` argument in the guide partially overrides, and
+  is combined with, the plot's theme. Arguments that apply to a single
+  legend are respected, most of which have the `legend`-prefix.
+  Arguments that apply to combined legends (the legend box) are ignored,
+  including `legend.position`, `legend.justification.*`,
+  `legend.location` and `legend.box.*`.
 
 - position:
 
   A character string indicating where the legend should be placed
-  relative to the plot panels.
+  relative to the plot panels. One of "top", "right", "bottom", "left",
+  or "inside".
 
 - direction:
 
   A character string indicating the direction of the guide. One of
-  "horizontal" or "vertical."
+  "horizontal" or "vertical".
 
 - nrow, ncol:
 

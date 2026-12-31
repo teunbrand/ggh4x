@@ -4,8 +4,10 @@
 
 `scale_x_manual()` and `scale_y_manual()` are hybrid discrete and
 continuous position scales for the `x` and `y` aesthetics. These accept
-input like discrete scales, but may map these discrete values to
-continuous values that needn't be equally spaced.
+input like [discrete
+scales](https://ggplot2.tidyverse.org/reference/scale_discrete.html),
+but may map these discrete values to continuous values that needn't be
+equally spaced.
 
 ## Usage
 
@@ -68,9 +70,29 @@ scale_y_manual(values, c_limits = NULL, position = "left", ...)
         [lambda](https://rlang.r-lib.org/reference/as_function.html)
         function notation.
 
-  `labels`
+  `minor_breaks`
 
   :   One of:
+
+      - `NULL` for no minor breaks
+
+      - [`waiver()`](https://ggplot2.tidyverse.org/reference/waiver.html)
+        for the default breaks (none for discrete, one minor break
+        between each major break for continuous)
+
+      - A numeric vector of positions
+
+      - A function that given the limits returns a vector of minor
+        breaks. Also accepts rlang
+        [lambda](https://rlang.r-lib.org/reference/as_function.html)
+        function notation. When the function has two arguments, it will
+        be given the limits and major break positions.
+
+  `labels`
+
+  :   One of the options below. Please note that when `labels` is a
+      vector, it is highly recommended to also set the `breaks` argument
+      as a vector to protect against unintended mismatches.
 
       - `NULL` for no labels
 
@@ -137,6 +159,11 @@ scale_y_manual(values, c_limits = NULL, position = "left", ...)
   :   A function used to create a guide or its name. See
       [`guides()`](https://ggplot2.tidyverse.org/reference/guides.html)
       for more information.
+
+  `fallback.palette`
+
+  :   Function to use when `palette = NULL` and the palette is not
+      represented in the theme.
 
   `call`
 

@@ -6,7 +6,7 @@ A style of strips with individually themed strips.
 
 ``` r
 strip_themed(
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   text_x = NULL,
   text_y = NULL,
@@ -22,8 +22,8 @@ strip_themed(
 - clip:
 
   A `character(1)` that controls whether text labels are clipped to the
-  background boxes. Can be either `"inherit"` (default), `"on"` or
-  `"off"`.
+  background boxes. Can be either `"inherit"`, `"on"` or `"off"`. `NULL`
+  (default) will lookup the theme's `strip.clip` setting.
 
 - size:
 

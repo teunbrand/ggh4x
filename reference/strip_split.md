@@ -11,7 +11,7 @@ placed on different sides.
 ``` r
 strip_split(
   position = c("top", "left"),
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed = FALSE,
   text_x = NULL,
@@ -37,8 +37,8 @@ strip_split(
 - clip:
 
   A `character(1)` that controls whether text labels are clipped to the
-  background boxes. Can be either `"inherit"` (default), `"on"` or
-  `"off"`.
+  background boxes. Can be either `"inherit"`, `"on"` or `"off"`. `NULL`
+  (default) will lookup the theme's `strip.clip` setting.
 
 - size:
 

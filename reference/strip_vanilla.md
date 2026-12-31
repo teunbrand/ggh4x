@@ -5,7 +5,7 @@ Strips with the style of vanilla ggplot2.
 ## Usage
 
 ``` r
-strip_vanilla(clip = "inherit", size = "constant")
+strip_vanilla(clip = NULL, size = "constant")
 ```
 
 ## Arguments
@@ -13,8 +13,8 @@ strip_vanilla(clip = "inherit", size = "constant")
 - clip:
 
   A `character(1)` that controls whether text labels are clipped to the
-  background boxes. Can be either `"inherit"` (default), `"on"` or
-  `"off"`.
+  background boxes. Can be either `"inherit"`, `"on"` or `"off"`. `NULL`
+  (default) will lookup the theme's `strip.clip` setting.
 
 - size:
 

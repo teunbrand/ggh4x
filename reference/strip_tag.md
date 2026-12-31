@@ -25,8 +25,8 @@ strip_tag(
 - clip:
 
   A `character(1)` that controls whether text labels are clipped to the
-  background boxes. Can be either `"inherit"` (default), `"on"` or
-  `"off"`.
+  background boxes. Can be either `"inherit"`, `"on"` or `"off"`. `NULL`
+  (default) will lookup the theme's `strip.clip` setting.
 
 - order:
 

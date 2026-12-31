@@ -51,7 +51,7 @@ values to continuous values that needn't be equally spaced."><meta property="og:
     <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="figures/lifecycle-experimental.svg" alt="[Experimental]"></a></p>
 <p><code>scale_x_manual()</code> and <code>scale_y_manual()</code> are hybrid discrete and continuous
 position scales for the <code>x</code> and <code>y</code> aesthetics. These accept input like
-discrete scales, but may map these discrete
+<a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">discrete scales</a>, but may map these discrete
 values to continuous values that needn't be equally spaced.</p>
     </div>
 
@@ -103,8 +103,21 @@ as output. Also accepts rlang <a href="https://rlang.r-lib.org/reference/as_func
 notation.</p></li>
 </ul></dd>
 
+    <dt><code>minor_breaks</code></dt>
+<dd><p>One of:</p><ul><li><p><code>NULL</code> for no minor breaks</p></li>
+<li><p><code><a href="https://ggplot2.tidyverse.org/reference/waiver.html" class="external-link">waiver()</a></code> for the default breaks (none for discrete, one minor break
+between each major break for continuous)</p></li>
+<li><p>A numeric vector of positions</p></li>
+<li><p>A function that given the limits returns a vector of minor breaks. Also
+accepts rlang <a href="https://rlang.r-lib.org/reference/as_function.html" class="external-link">lambda</a> function notation. When
+the function has two arguments, it will be given the limits and major
+break positions.</p></li>
+</ul></dd>
+
     <dt><code>labels</code></dt>
-<dd><p>One of:</p><ul><li><p><code>NULL</code> for no labels</p></li>
+<dd><p>One of the options below. Please note that when <code>labels</code> is a
+vector, it is highly recommended to also set the <code>breaks</code> argument as a
+vector to protect against unintended mismatches.</p><ul><li><p><code>NULL</code> for no labels</p></li>
 <li><p><code><a href="https://ggplot2.tidyverse.org/reference/waiver.html" class="external-link">waiver()</a></code> for the default labels computed by the
 transformation object</p></li>
 <li><p>A character vector giving labels (must be same length as <code>breaks</code>)</p></li>
@@ -150,6 +163,10 @@ every level in a legend, the layer should use <code>show.legend = TRUE</code>.</
     <dt><code>guide</code></dt>
 <dd><p>A function used to create a guide or its name. See
 <code><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides()</a></code> for more information.</p></dd>
+
+    <dt><code>fallback.palette</code></dt>
+<dd><p>Function to use when <code>palette = NULL</code> and the
+palette is not represented in the theme.</p></dd>
 
     <dt><code>call</code></dt>
 <dd><p>The <code>call</code> used to construct the scale for reporting messages.</p></dd>

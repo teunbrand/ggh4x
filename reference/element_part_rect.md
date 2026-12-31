@@ -32,10 +32,14 @@ element_part_rect(
 - fill:
 
   Fill colour.
+  [`fill_alpha()`](https://ggplot2.tidyverse.org/reference/fill_alpha.html)
+  can be used to set the transparency of the fill.
 
 - colour, color:
 
   Line/border colour. Color is an alias for colour.
+  [`alpha()`](https://scales.r-lib.org/reference/alpha.html) can be used
+  to set the transparency of the colour.
 
 - linewidth:
 
