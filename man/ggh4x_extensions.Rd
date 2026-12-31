@@ -4,10 +4,9 @@
 %   R/facet_nested_wrap.R, R/geom_box.R, R/geom_pointpath.R,
 %   R/geom_polygonraster.R, R/geom_rectrug.R, R/geom_text_aimed.R,
 %   R/guide_stringlegend.R, R/position_disjoint_ranges.R,
-%   R/position_lineartrans.R, R/stat_difference.R, R/stat_funxy.R, R/stat_rle.R,
-%   R/stat_roll.R, R/stat_theodensity.R, R/strip_vanilla.R, R/strip_themed.R,
-%   R/strip_nested.R, R/strip_split.R
-\docType{data}
+%   R/position_lineartrans.R, R/stat_difference.R, R/stat_funxy.R,
+%   R/stat_rle.R, R/stat_roll.R, R/stat_theodensity.R, R/strip_vanilla.R,
+%   R/strip_themed.R, R/strip_nested.R, R/strip_split.R
 \name{ggh4x_extensions}
 \alias{ggh4x_extensions}
 \alias{CoordAxesInside}
@@ -47,4 +46,3 @@ coord_ and scale_ functions.
 \seealso{
 \link[ggplot2:ggproto]{ggproto}
 }
-\keyword{datasets}

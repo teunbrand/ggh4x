@@ -43,7 +43,7 @@ from a \code{formula} (e.g. \code{~ head(.x, 10)}).}
 
 \item{stat}{The statistical transformation to use on the data for this layer.
 When using a \verb{geom_*()} function to construct a layer, the \code{stat}
-argument can be used the override the default coupling between geoms and
+argument can be used to override the default coupling between geoms and
 stats. The \code{stat} argument accepts the following:
 \itemize{
 \item A \code{Stat} ggproto subclass, for example \code{StatCount}.
@@ -54,13 +54,13 @@ give the stat as \code{"count"}.
 \link[ggplot2:layer_stats]{layer stat} documentation.
 }}
 
-\item{position}{A position adjustment to use on the data for this layer.
-Cannot be jointy specified with \code{nudge_x} or \code{nudge_y}. This
+\item{position}{A position adjustment to use on the data for this layer. This
 can be used in various ways, including to prevent overplotting and
 improving the display. The \code{position} argument accepts the following:
 \itemize{
 \item The result of calling a position function, such as \code{position_jitter()}.
-\item A string nameing the position adjustment. To give the position as a
+This method allows for passing extra arguments to the position.
+\item A string naming the position adjustment. To give the position as a
 string, strip the function name of the \code{position_} prefix. For example,
 to use \code{position_jitter()}, give the position as \code{"jitter"}.
 \item For more information and other ways to specify the position, see the
@@ -120,12 +120,14 @@ a warning. If \code{TRUE}, missing values are silently removed.}
 \code{NA}, the default, includes if any aesthetics are mapped.
 \code{FALSE} never includes, and \code{TRUE} always includes.
 It can also be a named logical vector to finely select the aesthetics to
-display.}
+display. To include legend keys for all levels, even
+when no data exists, use \code{TRUE}.  If \code{NA}, all levels are shown in legend,
+but unobserved levels are omitted.}
 
 \item{inherit.aes}{If \code{FALSE}, overrides the default aesthetics,
 rather than combining with them. This is most useful for helper functions
 that define both data and aesthetics and shouldn't inherit behaviour from
-the default plot specification, e.g. \code{\link[ggplot2:borders]{borders()}}.}
+the default plot specification, e.g. \code{\link[ggplot2:annotation_borders]{annotation_borders()}}.}
 }
 \value{
 A ggplot2 \code{Layer} that can be added to a plot.
@@ -149,23 +151,23 @@ sure the radius range does not have close to zero width.
 }
 \section{Aesthetics}{
 
-\code{geom_text_aimed()} understands the following aesthetics (required aesthetics are in bold):
-\itemize{
-\item \strong{\code{\link[ggplot2:aes_position]{x}}}
-\item \strong{\code{\link[ggplot2:aes_position]{y}}}
-\item \strong{\code{label}}
-\item \code{\link[ggplot2:aes_colour_fill_alpha]{alpha}}
-\item \code{angle}
-\item \code{\link[ggplot2:aes_colour_fill_alpha]{colour}}
-\item \code{family}
-\item \code{fontface}
-\item \code{\link[ggplot2:aes_group_order]{group}}
-\item \code{hjust}
-\item \code{lineheight}
-\item \code{\link[ggplot2:aes_linetype_size_shape]{size}}
-\item \code{vjust}
-\item \code{\link[ggplot2:aes_position]{xend}}
-\item \code{\link[ggplot2:aes_position]{yend}}
+\code{geom_text_aimed()} understands the following aesthetics. Required aesthetics are displayed in bold and defaults are displayed for optional aesthetics:
+\tabular{rll}{
+• \tab \strong{\code{\link[ggplot2:aes_position]{x}}} \tab   \cr
+• \tab \strong{\code{\link[ggplot2:aes_position]{y}}} \tab   \cr
+• \tab \strong{\code{label}} \tab   \cr
+• \tab \code{\link[ggplot2:aes_colour_fill_alpha]{alpha}} \tab → \code{NA} \cr
+• \tab \code{angle} \tab → \code{0} \cr
+• \tab \code{\link[ggplot2:aes_colour_fill_alpha]{colour}} \tab → via \code{theme()} \cr
+• \tab \code{family} \tab → via \code{theme()} \cr
+• \tab \code{fontface} \tab → \code{1} \cr
+• \tab \code{\link[ggplot2:aes_group_order]{group}} \tab → inferred \cr
+• \tab \code{hjust} \tab → \code{0.5} \cr
+• \tab \code{lineheight} \tab → \code{1.2} \cr
+• \tab \code{\link[ggplot2:aes_linetype_size_shape]{size}} \tab → via \code{theme()} \cr
+• \tab \code{vjust} \tab → \code{0.5} \cr
+• \tab \code{\link[ggplot2:aes_position]{xend}} \tab → \code{-Inf} \cr
+• \tab \code{\link[ggplot2:aes_position]{yend}} \tab → \code{-Inf} \cr
 }
 Learn more about setting these aesthetics in \code{vignette("ggplot2-specs")}.
 }

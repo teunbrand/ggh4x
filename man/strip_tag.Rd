@@ -18,8 +18,8 @@ strip_tag(
 }
 \arguments{
 \item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+the background boxes. Can be either \code{"inherit"}, \code{"on"} or
+\code{"off"}. \code{NULL} (default) will lookup the theme's \code{strip.clip} setting.}
 
 \item{order}{Either \code{c("x", "y")} or \code{c("y", "x")}, setting the top-to-bottom
 order of horizontal versus "vertical" labels in facets with a grid layout.}
@@ -28,10 +28,10 @@ order of horizontal versus "vertical" labels in facets with a grid layout.}
 justification of placing the textbox.}
 
 \item{text_x, text_y}{A \code{list()} with
-\code{\link[ggplot2:element]{element_text()}} elements. See details.}
+\code{\link[ggplot2:element_text]{element_text()}} elements. See details.}
 
 \item{background_x, background_y}{A \code{list()} with
-\code{\link[ggplot2:element]{element_rect()}} elements. See details.}
+\code{\link[ggplot2:element_rect]{element_rect()}} elements. See details.}
 
 \item{by_layer_x, by_layer_y}{A \code{logical(1)} that when \code{TRUE}, maps the
 different elements to different layers of the strip. When \code{FALSE}, maps the
@@ -81,10 +81,10 @@ p +facet_grid2(
 )
 }
 \seealso{
-Other strips: 
-\code{\link{strip_nested}()},
-\code{\link{strip_split}()},
-\code{\link{strip_themed}()},
-\code{\link{strip_vanilla}()}
+Other strips:
+\code{\link[=strip_nested]{strip_nested()}},
+\code{\link[=strip_split]{strip_split()}},
+\code{\link[=strip_themed]{strip_themed()}},
+\code{\link[=strip_vanilla]{strip_vanilla()}}
 }
 \concept{strips}

@@ -140,7 +140,7 @@ i.e. \code{"vanilla"}.
 }
 
 An object created by a call to a strip function, such as
-\code{\link[=strip_vanilla]{strip_vanilla}}.}
+\code{\link{strip_vanilla}}.}
 }
 \value{
 A \code{Facet} ggproto object that can be added to a plot.
@@ -172,10 +172,10 @@ p + facet_grid2(cyl ~ drv, axes = "all", remove_labels = "x")
 p + facet_grid2(cyl ~ drv, scales = "free", independent = "all")
 }
 \seealso{
-Other facetting functions: 
-\code{\link{facet_manual}()},
-\code{\link{facet_nested}()},
-\code{\link{facet_nested_wrap}()},
-\code{\link{facet_wrap2}()}
+Other facetting functions:
+\code{\link[=facet_manual]{facet_manual()}},
+\code{\link[=facet_nested]{facet_nested()}},
+\code{\link[=facet_nested_wrap]{facet_nested_wrap()}},
+\code{\link[=facet_wrap2]{facet_wrap2()}}
 }
 \concept{facetting functions}

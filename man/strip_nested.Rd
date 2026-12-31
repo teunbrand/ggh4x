@@ -5,7 +5,7 @@
 \title{Nested strips}
 \usage{
 strip_nested(
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed = FALSE,
   stretch = FALSE,
@@ -19,8 +19,8 @@ strip_nested(
 }
 \arguments{
 \item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+the background boxes. Can be either \code{"inherit"}, \code{"on"} or
+\code{"off"}. \code{NULL} (default) will lookup the theme's \code{strip.clip} setting.}
 
 \item{size}{A \code{character(1)} stating that the strip margins in different
 layers remain \code{"constant"} or are \code{"variable"}.}
