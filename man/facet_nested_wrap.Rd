@@ -22,7 +22,8 @@ facet_nested_wrap(
   resect = unit(0, "mm"),
   trim_blank = TRUE,
   strip = "nested",
-  bleed = NULL
+  bleed = NULL,
+  space = "fixed"
 )
 }
 \arguments{
@@ -89,7 +90,12 @@ data will automatically be dropped. If \code{FALSE}, all factor levels
 will be shown, regardless of whether or not they appear in the data.}
 
 \item{dir}{Direction: either \code{"h"} for horizontal, the default, or \code{"v"},
-for vertical.}
+for vertical. When \code{"h"} or \code{"v"} will be combined with \code{as.table} to
+set final layout. Alternatively, a combination of \code{"t"} (top) or
+\code{"b"} (bottom) with \code{"l"} (left) or \code{"r"} (right) to set a layout directly.
+These two letters give the starting position and the first letter gives
+the growing direction. For example \code{"rt"} will place the first panel in
+the top-right and starts filling in panels right-to-left.}
 
 \item{strip.position}{By default, the labels are displayed on the top of
 the plot. Using \code{strip.position} it is possible to place the labels on
@@ -119,6 +125,13 @@ fit all panels.}
 
 \item{bleed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} the \code{bleed} argument has
 moved to the \code{strip_nested()} function.}
+
+\item{space}{If \code{"fixed"} (default), all panels have the same size and
+the number of rows and columns in the layout can be arbitrary. If
+\code{"free_x"}, panels have widths proportional to the length of the x-scale,
+but the layout is constrained to one row. If \code{"free_y"}, panels have
+heights proportional to the length of the y-scale, but the layout is
+constrained to one column.}
 }
 \value{
 A \code{FacetNestedWrap} ggproto object that can be added to a plot.

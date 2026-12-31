@@ -58,7 +58,8 @@ facet_nested_wrap <- function(
   resect = unit(0, "mm"),
   trim_blank = TRUE,
   strip = "nested",
-  bleed = NULL
+  bleed = NULL,
+  space = "fixed"
 ) {
   strip <- resolve_strip(strip)
   if (!is.null(bleed)) {
@@ -95,7 +96,7 @@ facet_nested_wrap <- function(
     shrink, labeller,
     as.table, drop, dir,
     strip.position, strip,
-    trim_blank, params,
+    trim_blank, space, params,
     super = FacetNestedWrap
   )
 }

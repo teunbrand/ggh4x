@@ -84,6 +84,34 @@ test_that("facet_wrap2 respects aspect ratio", {
   expect_true(case_asp$respect)
 })
 
+test_that("free space follows scale ranges in physical panel order", {
+  data <- data.frame(
+    group = rep(1:3, each = 2),
+    x = c(0, 1, 0, 2, 0, 4), y = c(0, 3, 0, 5, 0, 2)
+  )
+  p <- ggplot(data, aes(x, y)) + geom_point() +
+    scale_x_continuous(expand = c(0, 0)) +
+    scale_y_continuous(expand = c(0, 0))
+
+  for (wrap in list(facet_wrap2, facet_nested_wrap)) {
+    x <- ggplotGrob(p + wrap(~group, scales = "free_x", space = "free_x",
+                             dir = "rt"))
+    y <- ggplotGrob(p + wrap(~group, scales = "free_y", space = "free_y",
+                             dir = "bl"))
+    expect_equal(nrow(panel_rows(x)), 1L)
+    expect_equal(nrow(panel_cols(y)), 1L)
+    expect_equal(as.numeric(x$widths[sort(panel_cols(x)$l)]), c(4, 2, 1))
+    expect_equal(as.numeric(y$heights[sort(panel_rows(y)$t)]), c(2, 5, 3))
+  }
+})
+
+test_that("facet_wrap2 applies the ggplot2 free space constraints", {
+  expect_warning(facet_wrap2(~cyl, nrow = 2, space = "free_x"), "nrow")
+  expect_warning(facet_wrap2(~cyl, ncol = 2, space = "free_y"), "ncol")
+  fixed <- p + facet_wrap2(~cyl, space = "free_y") + theme(aspect.ratio = 1)
+  expect_error(ggplotGrob(fixed), "fixed aspect ratio")
+})
+
 test_that("facet_wrap2() can remove some labels", {
   case1 <- p + facet_wrap2(am~cyl, axes = "all", remove_labels = "y")
   case2 <- p + facet_wrap2(am~cyl, axes = "all", remove_labels = "x")

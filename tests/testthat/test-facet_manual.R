@@ -20,6 +20,18 @@ test_that("facet_manual matches widths/heights to design", {
 
 # Correctness -------------------------------------------------------------
 
+test_that("manual facets respect layer layouts across gaps", {
+  data <- data.frame(x = 1:3)
+  p <- ggplot(data, aes(x, x)) + facet_manual(vars(x), "A#\nBC")
+  selected <- layer_data(p + geom_point(layout = c(1L, 3L)))
+  expect_equal(as.integer(selected$PANEL), c(1L, 3L))
+  expect_equal(selected$x, c(1, 3))
+
+  repeated <- layer_data(p + geom_point(layout = "fixed"))
+  expect_equal(as.integer(repeated$PANEL), rep(1:3, each = 3))
+  expect_equal(repeated$x, rep(1:3, 3))
+})
+
 test_that("facet_manual rejects some designs", {
   expect_snapshot_error(validate_design(list(1, "A")))
 

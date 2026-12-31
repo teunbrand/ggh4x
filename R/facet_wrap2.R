@@ -64,6 +64,9 @@
 #'
 #' # Repeat axes without x-axis labels
 #' p + facet_wrap2(vars(class), axes = "all", remove_labels = "x")
+#'
+#' # Size each panel according to its x range
+#' p + facet_wrap2(vars(drv), scales = "free_x", space = "free_x")
 facet_wrap2 <- function(
   facets, nrow = NULL, ncol = NULL,
   scales = "fixed", axes = "margins",
@@ -72,7 +75,8 @@ facet_wrap2 <- function(
   as.table = TRUE, drop = TRUE,
   dir = "h", strip.position = "top",
   trim_blank = TRUE,
-  strip = "vanilla"
+  strip = "vanilla",
+  space = "fixed"
 ) {
   new_wrap_facets(
     facets, nrow, ncol,
@@ -80,7 +84,7 @@ facet_wrap2 <- function(
     shrink, labeller,
     as.table, drop, dir,
     strip.position, strip,
-    trim_blank,
+    trim_blank, space,
     super = FacetWrap2
   )
 }
@@ -93,12 +97,12 @@ new_wrap_facets <- function(
   shrink, labeller,
   as.table, drop, dir,
   strip.position, strip,
-  trim_blank,
+  trim_blank, space,
   params = list(), super = FacetWrap2
 ) {
   prototype <- facet_wrap(
     facets = facets, nrow = nrow, ncol = ncol,
-    scales = scales, shrink = shrink, labeller = labeller,
+    scales = scales, space = space, shrink = shrink, labeller = labeller,
     as.table = as.table, drop = drop, dir = dir,
     strip.position = strip.position
   )$params
@@ -174,6 +178,22 @@ FacetWrap2 <- ggproto(
     respect <- params$respect %||% attr(aspect, "respect") %||% FALSE
     widths  <- params$widths  %||% unit(1, "null")
     heights <- params$heights %||% unit(abs(aspect %||% 1), "null")
+
+    # Panels can run from right to left or from bottom to top.
+    space <- params$space_free
+    if (!is.null(theme$aspect.ratio) && (isTRUE(space$x) || isTRUE(space$y))) {
+      cli::cli_abort("Free space cannot be mixed with a fixed aspect ratio.")
+    }
+    if (isTRUE(space$x)) {
+      ids <- layout$PANEL[order(layout$COL)]
+      spans <- vapply(ids, function(i) diff(ranges[[i]]$x.range), numeric(1))
+      widths <- unit(spans, "null")
+    }
+    if (isTRUE(space$y)) {
+      ids <- layout$PANEL[order(layout$ROW)]
+      spans <- vapply(ids, function(i) diff(ranges[[i]]$y.range), numeric(1))
+      heights <- unit(spans * abs(aspect), "null")
+    }
 
     panel_table <- gtable(
       widths  = rep(widths,  length.out = ncol),

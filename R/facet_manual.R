@@ -202,6 +202,10 @@ FacetManual <- ggproto(
 
   map_data = function(data, layout, params) {
 
+    layer_layout <- attr(data, "layout")
+    if (identical(layer_layout, "fixed")) {
+      return(FacetWrap$map_data(data, layout, params))
+    }
     if (empty(data)) {
       return(vec_cbind(data, PANEL = integer(0)))
     }
@@ -235,8 +239,11 @@ FacetManual <- ggproto(
 
     keys <- join_keys(facet_vals, layout, by = names(vars))
     data$PANEL <- layout$PANEL[match(keys$x, keys$y)]
-    data <- data[!is.na(data$PANEL),] # Drop data
-    data
+    keep <- !is.na(data$PANEL)
+    if (is_integerish(layer_layout)) {
+      keep <- keep & data$PANEL %in% layer_layout
+    }
+    data[keep, , drop = FALSE]
   },
 
   setup_aspect_ratio = function(coord, free, theme, ranges) {

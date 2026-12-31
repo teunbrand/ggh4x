@@ -58,6 +58,17 @@ test_that("facet_nested splits up data", {
   expect_equal(hori, vert)
 })
 
+test_that("nested facets respect layer layouts", {
+  data <- expand.grid(a = 1:2, b = 1:2)
+  data$group <- c("a", "a", "b", "b")
+  for (layout in list(c(2L, 3L), "fixed", "fixed_rows", "fixed_cols")) {
+    p <- ggplot(data, aes(a, b)) + geom_point(layout = layout)
+    result <- layer_data(p + facet_nested(a ~ group + b))
+    reference <- layer_data(p + facet_grid(a ~ group + b))
+    expect_equal(result[c("x", "y", "PANEL")], reference[c("x", "y", "PANEL")])
+  }
+})
+
 test_that("facet_nested returns helpful error messages", {
   # Upon misspelled formula
   ctrl <- basic + facet_nested(~ nester + Species)
