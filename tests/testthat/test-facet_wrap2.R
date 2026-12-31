@@ -43,7 +43,7 @@ nchildren <- function(gt, where) {
     }
     x <- x$children
     x <- x[names(x) == "axis"][[1]]
-    length(x$grobs)
+    sum(!vapply(x$grobs, is.zero, logical(1)))
   }, integer(1))
 }
 
@@ -97,28 +97,14 @@ test_that("facet_wrap2() can remove some labels", {
   ctrl2 <- ggplotGrob(ctrl2)
 
   # Compare x-axis
-  if (!new_guide_system) {
-    expect_equal(nchildren(case1, "b"), rep(2L, 6))
-    expect_equal(nchildren(case2, "b"), c(2L, 2L, 2L, 1L, 1L, 1L))
-    expect_equal(nchildren(ctrl1, "b"), c(2L, 2L, 2L, 0L, 0L, 0L))
-    expect_equal(nchildren(ctrl2, "b"), rep(2L, 6))
-  } else {
-    expect_equal(nchildren(case1, "b"), rep(3L, 6))
-    expect_equal(nchildren(case2, "b"), c(3L, 3L, 3L, 1L, 1L, 1L))
-    expect_equal(nchildren(ctrl1, "b"), c(3L, 3L, 3L, 0L, 0L, 0L))
-    expect_equal(nchildren(ctrl2, "b"), rep(3L, 6))
-  }
+  expect_equal(nchildren(case1, "b"), rep(2L, 6))
+  expect_equal(nchildren(case2, "b"), c(2L, 2L, 2L, 1L, 1L, 1L))
+  expect_equal(nchildren(ctrl1, "b"), c(2L, 2L, 2L, 0L, 0L, 0L))
+  expect_equal(nchildren(ctrl2, "b"), rep(2L, 6))
 
   # Compare y-axis
-  if (!new_guide_system) {
-    expect_equal(nchildren(case1, "l"), c(1L, 1L, 1L, 1L, 2L, 2L))
-    expect_equal(nchildren(case2, "l"), rep(2L, 6))
-    expect_equal(nchildren(ctrl1, "l"), c(0L, 0L, 0L, 0L, 2L, 2L))
-    expect_equal(nchildren(ctrl2, "l"), rep(2L, 6))
-  } else {
-    expect_equal(nchildren(case1, "l"), c(1L, 1L, 1L, 1L, 3L, 3L))
-    expect_equal(nchildren(case2, "l"), rep(3L, 6))
-    expect_equal(nchildren(ctrl1, "l"), c(0L, 0L, 0L, 0L, 3L, 3L))
-    expect_equal(nchildren(ctrl2, "l"), rep(3L, 6))
-  }
+  expect_equal(nchildren(case1, "l"), c(1L, 1L, 1L, 1L, 2L, 2L))
+  expect_equal(nchildren(case2, "l"), rep(2L, 6))
+  expect_equal(nchildren(ctrl1, "l"), c(0L, 0L, 0L, 0L, 2L, 2L))
+  expect_equal(nchildren(ctrl2, "l"), rep(2L, 6))
 })
