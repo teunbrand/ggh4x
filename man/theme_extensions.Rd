@@ -8,30 +8,26 @@
 \item{ggh4x.facet.nestline}{An \code{\link[ggplot2:element]{element_line()}}
 used as the parent for the \code{nest_line} argument in \code{\link[=facet_nested]{facet_nested()}} and
 \code{\link[=facet_nested_wrap]{facet_nested_wrap()}}. Inherits directly from the '\code{line}' theme element.}
-
-\item{ggh4x.axis.nestline, ggh4x.axis.nestline.x, ggh4x.axis.nestline.y}{An
-\code{\link[ggplot2:element]{element_line()}} used as the line to separate
-different layers of labels in \code{\link[=guide_axis_nested]{guide_axis_nested()}}. Inherits from the
-'\code{axis.ticks}' theme element.}
-
-\item{ggh4x.axis.nesttext.x, ggh4x.axis.nesttext.y}{An
-\code{\link[ggplot2:element]{element_text()}} used to differentiate text higher
-in the hierarchy from the axis labels directly next to the axis line in
-\code{\link[=guide_axis_nested]{guide_axis_nested()}}. Inherits from the '\code{axis.text.x}' and
-'\code{axis.text.y}' theme elements respectively.}
-
-\item{ggh4x.axis.ticks.length.minor}{A \code{\link[ggplot2:element]{rel()}} object used to
-set the size of minor tick marks relative to the regular tick marks. This
-is used in the \code{\link[=guide_axis_minor]{guide_axis_minor()}} and \code{\link[=guide_axis_logticks]{guide_axis_logticks()}}
-functions. Defaults to \code{rel(2/3)}.}
-
-\item{ggh4x.axis.ticks.length.mini}{A \code{\link[ggplot2:element]{rel()}} object used to
-set the size of the smallest tick marks relative to regular tick marks.
-This is only used in the \code{\link[=guide_axis_logticks]{guide_axis_logticks()}} function.
-Defaults to \code{rel(1/3)}.}
 }
 \description{
-Some functions in \pkg{ggh4x} are using extensions to the theme
-system. These extended theme argument are listed below, along with what
-elements they are expected to be, and in what function(s) they are used.
+\pkg{ggh4x} registers a theme element for nesting lines in
+facet strips.
+}
+\details{
+The axis theme extensions were removed. Remove settings such as
+\code{ggh4x.axis.nestline.x} from \code{theme()}.
+Use \href{https://teunbrand.github.io/legendry/reference/guide_axis_nested.html}{\code{legendry::guide_axis_nested()}}
+for nested axes. For a plot \code{p} with x-axis labels separated by \code{"&"}, set
+\code{key} to the separator and set the bracket style in the guide's \code{theme}.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{p + ggplot2::guides(x = legendry::guide_axis_nested(
+  key = "&",
+  angle = 70,
+  theme = legendry::theme_guide(
+    bracket = ggplot2::element_line(colour = "black", linewidth = 1)
+  )
+))
+}\if{html}{\out{</div>}}
+
+Use \code{levels_text} to style labels by nesting level.
 }
