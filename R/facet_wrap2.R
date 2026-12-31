@@ -162,6 +162,64 @@ new_wrap_facets <- function(
 FacetWrap2 <- ggproto(
   "FacetWrap2", FacetWrap,
 
+  init_gtable = function(panels, layout, theme, ranges, params,
+                         aspect_ratio = NULL) {
+    aspect <- abs(aspect_ratio %||% 1)
+
+    # The `trim_blank` trick is to literally grab the dimensions from the params
+    nrow <- params$dim[1] %||% max(layout$.TOP, layout$.BOTTOM, layout$ROW)
+    ncol <- params$dim[2] %||% max(layout$.LEFT, layout$.RIGHT, layout$COL)
+
+    widths <- unit(rep(1, ncol), "null")
+    heights <- unit(rep(aspect, nrow), "null")
+    space <- params$space_free %||% list(x = FALSE, y = FALSE)
+
+    if (space$x) {
+      # Because we want to accommodate FacetManual,
+      # we take not ROW == 1, but the smallest row.
+      idx <- vapply(
+        split(seq_along(layout$PANEL), layout$COL),
+        function(i) i[which.min(layout$ROW[i])],
+        integer(1), USE.NAMES = FALSE
+      )
+      widths <- vapply(idx, function(i) diff(ranges[[i]]$x.range), numeric(1))
+      widths <- unit(widths, "null")
+    }
+    if (space$y) {
+      # Ditto for COL == 1
+      idx <- vapply(
+        split(seq_along(layout$PANEL), layout$ROW),
+        function(i) i[which.min(layout$COL[i])],
+        integer(1), USE.NAMES = FALSE
+      )
+      heights <- vapply(idx, function(i) diff(ranges[[i]]$y.range), numeric(1))
+      heights <- unit(heights * aspect, "null")
+    }
+
+    table <- gtable(
+      widths = widths, heights = heights,
+      respect = !is.null(aspect_ratio)
+    )
+    table <- gtable_add_grob(
+      table, panels,
+      t = layout$.TOP    %||% layout$ROW,
+      b = layout$.BOTTOM %||% layout$ROW,
+      l = layout$.LEFT   %||% layout$COL,
+      r = layout$.RIGHT  %||% layout$COL,
+      z = rep(1, length(panels)), clip = "off",
+      name = paste(
+        "panel", layout$COL, layout$ROW, sep = "-"
+      )
+    )
+    table <- gtable_add_col_space(
+      table, calc_element("panel.spacing.x", theme)
+    )
+    table <- gtable_add_row_space(
+      table, calc_element("panel.spacing.y", theme)
+    )
+    table
+  },
+
   attach_strips = function(self, table, layout, params, theme) {
     strip <- self$strip
     strip$setup(layout, params, theme, type = "wrap")

@@ -202,7 +202,7 @@ reshape_add_margins = function (df, vars, margins = TRUE) {
     df[vars] <- rep(list(factor("(all)")), length(vars))
     df
   })
-  vec_rbind0(!!!margin_dfs)
+  vec_rbind(!!!margin_dfs)
 }
 
 reshape_margins = function(vars, margins = NULL) {

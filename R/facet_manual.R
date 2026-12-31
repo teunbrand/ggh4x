@@ -326,37 +326,6 @@ FacetManual <- ggproto(
     panels
   },
 
-  setup_panel_table = function(self, panels, layout,
-                               theme, coord, ranges, params) {
-    ncol <- params$dim[2] %||% max(c(layout$.LEFT, layout$.RIGHT))
-    nrow <- params$dim[1] %||% max(c(layout$.TOP,  layout$.BOTTOM))
-
-    aspect <- self$setup_aspect_ratio(coord, params$free, theme, ranges)
-
-    respect <- params$respect %||% attr(aspect, "respect") %||% FALSE
-    widths  <- params$widths  %||% unit(1, "null")
-    heights <- params$heights %||% unit(abs(aspect %||% 1), "null")
-
-    panel_table <- gtable(
-      widths  = rep(widths,  length.out = ncol),
-      heights = rep(heights, length.out = nrow),
-      respect = respect
-    )
-    panel_table <- gtable_add_grob(
-      panel_table, panels,
-      t = layout$.TOP,  b = layout$.BOTTOM,
-      l = layout$.LEFT, r = layout$.RIGHT,
-      z = 1, clip = coord$clip, name = paste0("panel-", seq_along(panels))
-    )
-    panel_table <- gtable_add_col_space(
-      panel_table, calc_element("panel.spacing.x", theme)
-    )
-    panel_table <- gtable_add_row_space(
-      panel_table, calc_element("panel.spacing.y", theme)
-    )
-    panel_table
-  },
-
   draw_panels = function(self, panels, layout,
                          x_scales, y_scales,
                          ranges, coord, data, theme, params) {
@@ -365,10 +334,10 @@ FacetManual <- ggproto(
     }
     strip <- self$strip
 
+    aspect <- self$setup_aspect_ratio(coord, params$free, theme, ranges)
+
     # Setup panels
-    panels <- self$setup_panel_table(
-      panels, layout, theme, coord, ranges, params
-    )
+    panels <- self$init_gtable(panels, layout, theme, ranges, params, aspect)
 
     # Deal with axes
     axes <- render_axes(ranges, ranges, coord, theme, transpose = TRUE)
