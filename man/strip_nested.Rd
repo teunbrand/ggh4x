@@ -31,7 +31,8 @@ details.}
 
 \item{stretch}{A \code{logical(1)} indicating whether missing labels
 (empty strings or \code{"NA"} labels) mark additional area for higher-layer
-strips to stretch into. See details.}
+strips to stretch into. Lower-layer strips do not stretch into area
+of higher level strips. See details.}
 
 \item{text_x, text_y}{A \code{list()} with
 \code{\link[ggplot2:element_text]{element_text()}} elements. See the details
@@ -81,12 +82,12 @@ get \code{"NA"} due to factor levels or empty labels \code{""} due to missing
 variables in layer-level data. For example a strip with
 \code{stretch = FALSE} (default) can render like so:
 
-\verb{[___1____][_2__]} \cr \verb{[_3_][_4_][_NA_]}
+\verb{[___1____][_2__][_NA_]} \cr \verb{[_3_][_4_][_NA_][_5__]}
 
 The strip changes to the following with \code{stretch = TRUE}, where \verb{2*} is
 stretching space for the \code{2} label.
 
-\verb{[___1____][_2__]} \cr \verb{[_3_][_4_][_2*_]}
+\verb{[___1____][_2__][_NA_]} \cr \verb{[_3_][_4_][_2*_][_5__]}
 }
 \examples{
 # A standard plot

@@ -14,7 +14,8 @@ NULL
 #'   details.
 #' @param stretch A `logical(1)` indicating whether missing labels
 #'   (empty strings or `"NA"` labels) mark additional area for higher-layer
-#'   strips to stretch into. See details.
+#'   strips to stretch into. Lower-layer strips do not stretch into area
+#'   of higher level strips. See details.
 #' @param text_x,text_y A `list()` with
 #'   [`element_text()`][ggplot2::element_text()] elements. See the details
 #'   section in [`strip_themed()`][strip_themed()].
@@ -51,12 +52,12 @@ NULL
 #'   variables in layer-level data. For example a strip with
 #'   `stretch = FALSE` (default) can render like so:
 #'
-#'   `[___1____][_2__]` \cr `[_3_][_4_][_NA_]`
+#'   `[___1____][_2__][_NA_]` \cr `[_3_][_4_][_NA_][_5__]`
 #'
 #'   The strip changes to the following with `stretch = TRUE`, where `2*` is
 #'   stretching space for the `2` label.
 #'
-#'   `[___1____][_2__]` \cr `[_3_][_4_][_2*_]`
+#'   `[___1____][_2__][_NA_]` \cr `[_3_][_4_][_2*_][_5__]`
 #'
 #' @return A `StripNested` ggproto object that can be given as an argument to
 #'   facets in ggh4x.
@@ -174,9 +175,8 @@ StripNested <- ggproto(
     index  <- layout$layer
     labels <- labels[cbind(starts, index)]
 
-
     if (isTRUE(params$stretch)) {
-      missing_labels <- labels %in% c("NA", "")
+      missing_labels <- labels %in% c("NA", "", NA_character_)
       layout <- stretch_strips(layout, missing_labels)
       keep <- !is.na(layout$layer)
       labels <- labels[keep]
@@ -248,7 +248,8 @@ stretch_strips <- function(layout, missing_labels) {
     return(layout)
   }
   position <- c("t", "b", "l", "r")
-  missing <- vec_slice(layout, i = missing_labels)
+  missing_index <- which(missing_labels)
+  missing <- vec_slice(layout, i = missing_index)
   for (i in seq_len(nrow(missing))) {
     layer <- missing$layer[i]
     # We're looking for strips at the same panel(s) with a lower layer index
@@ -262,7 +263,7 @@ stretch_strips <- function(layout, missing_labels) {
       matched <- matched[which.max(layout$layer[matched])][[1]]
     }
     layout$layer_end[matched] <- missing$layer[i]
+    layout[missing_index[i], ] <- NA
   }
-  layout[missing_labels, ] <- NA
   layout
 }
