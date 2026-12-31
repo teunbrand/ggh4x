@@ -51,7 +51,7 @@
 #'   strip = strip_tag(order = c("y", "x")) # invert order
 #' )
 strip_tag <- function(
-  clip = "inherit",
+  clip = NULL,
   order = c("x", "y"),
   just = c(0, 1),
   text_x = NULL,
@@ -62,8 +62,9 @@ strip_tag <- function(
   by_layer_y = FALSE
 ) {
 
+  check_option(clip, c("on", "off", "inherit"), allow_null = TRUE)
   params <- list(
-    clip  = arg_match0(clip, c("on", "off", "inherit")),
+    clip  = clip,
     order = order,
     just  = just
   )
@@ -189,7 +190,7 @@ StripTag <- ggproto(
 
         vp_width <- unit(sum(w), "cm")
         vp_height <- unit(sum(h), "cm")
-        if (clip == "on") {
+        if (clip != "off") {
           vp_width  <- unit.pmin(vp_width, unit(1, "npc"))
           vp_height <- unit.pmin(vp_height, unit(1, "npc"))
         }

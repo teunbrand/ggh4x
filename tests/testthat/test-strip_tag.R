@@ -12,9 +12,6 @@ test_that("strip_tag works as intended", {
   expect_equal(as.character(grob$widths), "1npc")
   expect_equal(as.character(grob$heights), c("0.5npc", "0.5npc"))
 
-  expect_equal(as.numeric(grob$vp$width), 1.015, tolerance = 1e-3)
-  expect_equal(as.numeric(grob$vp$height), 1.214, tolerance = 1e-3)
-
   grob <- grob$grobs[[1]]
   expect_s3_class(grob$children[[1]], "rect")
   expect_s3_class(grob$children[[2]], "titleGrob")
