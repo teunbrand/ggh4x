@@ -20,6 +20,30 @@ test_that("facet_manual matches widths/heights to design", {
 
 # Correctness -------------------------------------------------------------
 
+test_that("right split strips follow uneven panel rows", {
+  counts <- c(5, 6, 4)
+  data <- data.frame(
+    domain = rep(1:3, counts), subscale = sequence(counts), score = 1:15
+  )
+  p <- ggplot(data, aes(score, score)) +
+    geom_point() +
+    facet_manual(
+      vars(domain, subscale), "ABCDE#\nFGHIJK\nLMNO##",
+      strip = strip_split(c("right", "top"))
+    )
+
+  for (placement in c("inside", "outside")) {
+    layout <- ggplotGrob(p + theme(strip.placement = placement))$layout
+    panels <- layout[startsWith(layout$name, "panel-"), ]
+    strips <- layout[startsWith(layout$name, "strip-r-"), ]
+    edges <- tapply(panels$r, panels$t, max)
+    gap <- if (placement == "inside") 1L else 3L
+    expect_equal(sort(unname(strips$t)), sort(unique(panels$t)))
+    expected <- as.integer(edges[as.character(strips$t)]) + gap
+    expect_equal(unname(strips$l), expected)
+  }
+})
+
 test_that("facet_manual rejects some designs", {
   expect_snapshot_error(validate_design(list(1, "A")))
 
