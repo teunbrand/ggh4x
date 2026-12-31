@@ -2,6 +2,10 @@
 
 ## ggh4x (development version)
 
+- [`facet_manual()`](https://teunbrand.github.io/ggh4x/reference/facet_manual.md)
+  now works when the theme leaves `strip.placement` unset, as in
+  [`theme_void()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
+  ([\#217](https://github.com/teunbrand/ggh4x/issues/217)).
 - Incorporated
   [`from_theme()`](https://ggplot2.tidyverse.org/reference/aes_eval.html)
   in many default aesthetics, allow the new layer defaults to be
