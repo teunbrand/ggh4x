@@ -12,6 +12,9 @@ NULL
 #' @param bleed A `logical(1)` indicating whether merging of lower-layer
 #'   variables is allowed when the higher-layer variables are separate. See
 #'   details.
+#' @param stretch A `logical(1)` indicating whether missing labels
+#'   (empty strings or `"NA"` labels) mark additional area for higher-layer
+#'   strips to stretch into. See details.
 #' @param text_x,text_y A `list()` with
 #'   [`element_text()`][ggplot2::element_text()] elements. See the details
 #'   section in [`strip_themed()`][strip_themed()].
@@ -42,6 +45,18 @@ NULL
 #'   Whereas `bleed = TRUE` would allow the following:
 #'
 #'   `[_1_][___2____]` \cr `[___3____][_4_]`
+#'
+#'   The `stretch` argument determines what happens with missing labels that
+#'   get `"NA"` due to factor levels or empty labels `""` due to missing
+#'   variables in layer-level data. For example a strip with
+#'   `stretch = FALSE` (default) can render like so:
+#'
+#'   `[___1____][_2__]` \cr `[_3_][_4_][_NA_]`
+#'
+#'   The strip changes to the following with `stretch = TRUE`, where `2*` is
+#'   stretching space for the `2` label.
+#'
+#'   `[___1____][_2__]` \cr `[_3_][_4_][_2*_]`
 #'
 #' @return A `StripNested` ggproto object that can be given as an argument to
 #'   facets in ggh4x.
