@@ -89,7 +89,7 @@ lists which parameters it can accept.
 units. \item A \code{rel} object of length one constructed for setting a
 bandwidth relative to the group data range. Can be constructed with the
 \code{rel()} function. \item A \code{character} of length one, naming one
-of the functions documented in \code{\link[stats:bandwidth]{bw.nrd()}}. }}
+of the functions documented in \code{\link[stats:bw.nrd]{bw.nrd()}}. }}
 
 \item{kernel}{One of the following: \itemize{ \item A \code{function} that
 takes a vector of distances as first argument, a numeric bandwidth as
@@ -122,12 +122,14 @@ occur.}
 \code{NA}, the default, includes if any aesthetics are mapped.
 \code{FALSE} never includes, and \code{TRUE} always includes.
 It can also be a named logical vector to finely select the aesthetics to
-display.}
+display. To include legend keys for all levels, even
+when no data exists, use \code{TRUE}.  If \code{NA}, all levels are shown in legend,
+but unobserved levels are omitted.}
 
 \item{inherit.aes}{If \code{FALSE}, overrides the default aesthetics,
 rather than combining with them. This is most useful for helper functions
 that define both data and aesthetics and shouldn't inherit behaviour from
-the default plot specification, e.g. \code{\link[ggplot2:borders]{borders()}}.}
+the default plot specification, e.g. \code{\link[ggplot2:annotation_borders]{annotation_borders()}}.}
 }
 \value{
 A \emph{Layer} ggproto object.

@@ -42,7 +42,6 @@ Suggests:
 VignetteBuilder: 
     knitr
 Encoding: UTF-8
-RoxygenNote: 7.3.2
 Config/testthat/edition: 3
 Collate:
     'at_panel.R'
@@ -90,3 +89,4 @@ Collate:
     'utils_grid.R'
     'utils_gtable.R'
 Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

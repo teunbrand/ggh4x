@@ -80,16 +80,23 @@ functions for different kind of labels, for example use \code{\link[ggplot2:labe
 formatting facet labels. \code{\link[ggplot2:label_value]{label_value()}} is used by default,
 check it for more details and pointers to other options.}
 
-\item{as.table}{If \code{TRUE}, the default, the facets are laid out like
-a table with highest values at the bottom-right. If \code{FALSE}, the
-facets are laid out like a plot with the highest value at the top-right.}
+\item{as.table}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#superseded}{\figure{lifecycle-superseded.svg}{options: alt='[Superseded]'}}}{\strong{[Superseded]}} The \code{as.table} argument
+is now absorbed into the \code{dir} argument via the two letter options.
+If \code{TRUE}, the facets are laid out like a table with highest values at the
+bottom-right. If \code{FALSE}, the facets are laid out like a plot with the
+highest value at the top-right.}
 
 \item{drop}{If \code{TRUE}, the default, all factor levels not used in the
 data will automatically be dropped. If \code{FALSE}, all factor levels
 will be shown, regardless of whether or not they appear in the data.}
 
 \item{dir}{Direction: either \code{"h"} for horizontal, the default, or \code{"v"},
-for vertical.}
+for vertical. When \code{"h"} or \code{"v"} will be combined with \code{as.table} to
+set final layout. Alternatively, a combination of \code{"t"} (top) or
+\code{"b"} (bottom) with \code{"l"} (left) or \code{"r"} (right) to set a layout directly.
+These two letters give the starting position and the first letter gives
+the growing direction. For example \code{"rt"} will place the first panel in
+the top-right and starts filling in panels right-to-left.}
 
 \item{strip.position}{By default, the labels are displayed on the top of
 the plot. Using \code{strip.position} it is possible to place the labels on
@@ -97,7 +104,7 @@ either of the four sides by setting \code{strip.position = c("top",
   "bottom", "left", "right")}}
 
 \item{nest_line}{a theme element, either \code{element_blank()} or inheriting
-from \code{\link[ggplot2:element]{ggplot2::element_line()}}. Lines are drawn between layers of strips
+from \code{\link[ggplot2:element_line]{ggplot2::element_line()}}. Lines are drawn between layers of strips
 indicating hierarchy. The element inherits from the
 \code{\link[=theme_extensions]{ggh4x.facet.nestline}} element in the theme.}
 
@@ -161,10 +168,10 @@ See \code{\link[=strip_nested]{strip_nested()}} for nested strips. See
 arguments. See \code{\link[grid:unit]{grid::unit()}} for the construction of a
 \code{unit} vector.
 
-Other facetting functions: 
-\code{\link{facet_grid2}()},
-\code{\link{facet_manual}()},
-\code{\link{facet_nested}()},
-\code{\link{facet_wrap2}()}
+Other facetting functions:
+\code{\link[=facet_grid2]{facet_grid2()}},
+\code{\link[=facet_manual]{facet_manual()}},
+\code{\link[=facet_nested]{facet_nested()}},
+\code{\link[=facet_wrap2]{facet_wrap2()}}
 }
 \concept{facetting functions}
