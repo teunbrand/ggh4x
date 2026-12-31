@@ -80,7 +80,7 @@ NULL
 #' # Changing the bleed argument merges the "f" labels in the top-right
 #' p + facet_wrap2(vars(cyl, drv), strip = strip_nested(bleed = TRUE))
 strip_nested <- function(
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed = FALSE,
   stretch = FALSE,
@@ -91,9 +91,11 @@ strip_nested <- function(
   by_layer_x = FALSE,
   by_layer_y = FALSE
 ) {
+  check_option(clip, c("on", "off", "inherit"), allow_null = TRUE)
+  check_option(size, c("constant", "variable"))
   params <- list(
-    clip = arg_match0(clip, c("on", "off", "inherit")),
-    size = arg_match0(size, c("constant", "variable")),
+    clip = clip,
+    size = size,
     bleed = isTRUE(bleed),
     stretch = isTRUE(stretch)
   )

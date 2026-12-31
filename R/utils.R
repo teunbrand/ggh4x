@@ -42,6 +42,33 @@ fixup_docs <- function(x) {
   x
 }
 
+check_option <- function(x, options, ..., allow_null = FALSE, arg = caller_arg(x),
+                         call = caller_env()) {
+  if (!missing(x)) {
+    if (allow_null && is_null(x)) {
+      return(invisible())
+    }
+    if (is.character(x)) {
+      arg_match0(x, options, arg_nm = arg, error_call = call)
+      return(invisible(NULL))
+    }
+    stop_input_type(
+      x, "a single string", ..., allow_na = FALSE,
+      allow_null = allow_null, arg = arg, call = call
+    )
+  }
+}
+
+# Looks up the clipping in the theme if a strip doesn't specify it
+resolve_strip_clip <- function(clip, theme) {
+  if (!is.null(clip)) {
+    return(clip)
+  }
+  modes <- c("on", "off", "inherit")
+  clip <- calc_element("strip.clip", theme)[[1]] %||% "inherit"
+  modes[pmatch(clip, modes, nomatch = 3L)]
+}
+
 # ggplot internals --------------------------------------------------------
 
 data_frame0 <- function(...) {data_frame(..., .name_repair = "minimal")}
