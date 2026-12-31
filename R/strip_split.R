@@ -64,7 +64,7 @@ NULL
 #'                 strip = strip_split(c("bottom", "left", "left")))
 strip_split <- function(
   position = c("top", "left"),
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed    = FALSE,
   text_x   = NULL,
@@ -74,9 +74,13 @@ strip_split <- function(
   by_layer_x = FALSE,
   by_layer_y = FALSE
 ) {
+
+  check_option(clip, c("on", "off", "inherit"), allow_null = TRUE)
+  check_option(size, c("constant", "variable"))
+
   params <- list(
-    clip  = arg_match0(clip, c("on", "off", "inherit")),
-    size  = arg_match0(size, c("constant", "variable")),
+    clip  = clip,
+    size  = size,
     bleed = isTRUE(bleed),
     position = arg_match(position, values = c("top", "bottom", "left", "right"),
                          multiple = TRUE)
@@ -147,6 +151,7 @@ StripSplit <- ggproto(
     }
 
     # Setup some parameters/functions
+    params$clip <- resolve_strip_clip(params$clip, theme)
     positions <- params$position
     labels    <- match.fun(labeller)
     elem      <- self$elements

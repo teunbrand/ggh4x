@@ -116,6 +116,19 @@ test_that("strip_themed uses by_layer arguments correctly", {
                rep(c("green", "blue"), 3))
 })
 
+test_that("strip_split inherits clipping from the theme", {
+  p <- ggplot(mpg, aes(displ, hwy)) +
+    geom_point() +
+    facet_wrap2(vars(cyl, drv), strip = strip_split())
+  strip_clip <- function(clip) {
+    g <- ggplotGrob(p + theme(strip.clip = clip))
+    strips <- g$grobs[startsWith(g$layout$name, "strip-")]
+    unique(unlist(lapply(strips, function(strip) strip$layout$clip)))
+  }
+  expect_identical(strip_clip("on"), "on")
+  expect_identical(strip_clip("off"), "off")
+})
+
 # Warnings and errors -----------------------------------------------------
 
 test_that("strip_vanilla rejects faulty arguments", {

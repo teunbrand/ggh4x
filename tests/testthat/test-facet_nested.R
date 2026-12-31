@@ -68,6 +68,32 @@ test_that("facet_nested returns helpful error messages", {
 
 # Strip nesting tests -----------------------------------------------------
 
+test_that("facet_nested inherits strip clipping from the theme", {
+  strip_clip <- function(plot) {
+    g <- ggplotGrob(plot)
+    strips <- g$grobs[startsWith(g$layout$name, "strip-")]
+    unique(unlist(lapply(strips, function(strip) strip$layout$clip)))
+  }
+
+  p <- ggplot(mpg, aes(displ, hwy)) + geom_point()
+  nested <- p + facet_nested(
+    drv ~ cyl + year, scales = "free_x", space = "free_x"
+  )
+  expect_identical(strip_clip(nested + theme(strip.clip = "off")), "off")
+  expect_identical(strip_clip(nested + theme(strip.clip = "on")), "on")
+  expect_identical(strip_clip(nested + theme(strip.clip = "inherit")), "inherit")
+
+  explicit <- p + facet_nested(
+    drv ~ cyl + year, strip = strip_nested(clip = "on")
+  )
+  expect_identical(strip_clip(explicit + theme(strip.clip = "off")), "on")
+
+  explicit <- p + facet_nested(
+    drv ~ cyl + year, strip = strip_nested(clip = "off")
+  )
+  expect_identical(strip_clip(explicit + theme(strip.clip = "on")), "off")
+})
+
 test_that("facet_nested rejects invalid strips", {
   f <- quote(facet_nested(~ Species, strip = "dummy"))
   expect_error(eval(f), "valid strip")
