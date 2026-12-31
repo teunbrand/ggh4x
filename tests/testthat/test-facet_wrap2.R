@@ -84,6 +84,32 @@ test_that("facet_wrap2 respects aspect ratio", {
   expect_true(case_asp$respect)
 })
 
+test_that("axes follow their panels in every wrap direction", {
+  d <- data.frame(group = rep(1:4, each = 2), x = c(0, 1, 0, 2, 0, 3, 0, 4))
+  p <- ggplot(d, aes(x, x)) + geom_point() +
+    scale_x_continuous(expand = c(0, 0), breaks = max) +
+    scale_y_continuous(expand = c(0, 0), breaks = max)
+
+  axis_label <- function(axis) {
+    grobs <- axis$children$axis$grobs
+    title <- Filter(function(g) inherits(g, "titleGrob"), grobs)
+    as.numeric(title[[1]]$children[[1]]$label)
+  }
+
+  for (dir in c("lt", "rt", "lb", "rb", "tl", "bl", "tr", "br")) {
+    g <- ggplotGrob(p + facet_wrap2(~group, ncol = 2, dir = dir, scales = "free"))
+    z <- g$layout
+    panel <- z[startsWith(z$name, "panel-"), ]
+    bottom <- which(startsWith(z$name, "axis-b-"))
+    left <- which(startsWith(z$name, "axis-l-"))
+    cells <- paste(panel$t, panel$l)
+    x <- match(cells, paste(z$t[bottom] - 1L, z$l[bottom]))
+    y <- match(cells, paste(z$t[left], z$l[left] + 1L))
+    expect_equal(vapply(g$grobs[bottom[x]], axis_label, numeric(1)), 1:4)
+    expect_equal(vapply(g$grobs[left[y]], axis_label, numeric(1)), 1:4)
+  }
+})
+
 test_that("free space follows scale ranges in physical panel order", {
   data <- data.frame(
     group = rep(1:3, each = 2),

@@ -343,8 +343,8 @@ warn_for_guide_position <- function(guide) {
 
 weave_tables_col <- function(table, table2, col_shift, col_width, name, z = 1,
                              clip = "off") {
-  panel_col <- panel_cols(table)$l
-  panel_row <- panel_rows(table)$t
+  panel_col <- sort(panel_cols(table)$l)
+  panel_row <- sort(panel_rows(table)$t)
   for (i in rev(seq_along(panel_col))) {
     col_ind <- panel_col[i] + col_shift
     table <- gtable_add_cols(table, col_width[i], pos = col_ind)
@@ -364,8 +364,8 @@ weave_tables_col <- function(table, table2, col_shift, col_width, name, z = 1,
 
 weave_tables_row <- function(table, table2, row_shift, row_height, name, z = 1,
                              clip = "off") {
-  panel_col <- panel_cols(table)$l
-  panel_row <- panel_rows(table)$t
+  panel_col <- sort(panel_cols(table)$l)
+  panel_row <- sort(panel_rows(table)$t)
   for (i in rev(seq_along(panel_row))) {
     row_ind <- panel_row[i] + row_shift
     table <- gtable_add_rows(table, row_height[i], pos = row_ind)
