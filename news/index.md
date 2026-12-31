@@ -11,6 +11,8 @@
   in many default aesthetics, allow the new layer defaults to be
   controlled from the theme
   ([\#210](https://github.com/teunbrand/ggh4x/issues/210))
+- Most strips now have `clip = NULL` defaults that inherit from the
+  theme ([\#212](https://github.com/teunbrand/ggh4x/issues/212)).
 - New
   [`save_plot()`](https://teunbrand.github.io/ggh4x/reference/save_plot.md)
   function that wraps
