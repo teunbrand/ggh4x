@@ -335,7 +335,7 @@ StripSplit <- ggproto(
     panels
   },
 
-  incorporate_wrap = function(self, panels, position, clip = "off", sizes) {
+  incorporate_wrap = function(self, panels, position, clip = "off") {
     # The grid way of doing this is probably robust enough to reuse it for
     # wrapped facets
     self$incorporate_grid(panels, FALSE)

@@ -368,7 +368,7 @@ FacetManual <- ggproto(
 
     strip$setup(layout, params, theme, type = "wrap")
     panels <- strip$incorporate_wrap(
-      panels, params$strip.position, clip = coord$clip, sizes
+      panels, params$strip.position, clip = coord$clip
     )
 
     self$finish_panels(panels = panels, layout = layout,

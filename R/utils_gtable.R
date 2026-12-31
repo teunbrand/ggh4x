@@ -46,6 +46,10 @@ weave_panel_rows <- function(table, table2, row_shift, row_height,
   rows <- panel_rows(table)
   rows <- sort(unique(rows[[pos]]))
 
+  if (length(row_height) == 1 && length(rows) != 1) {
+    row_height <- rep(row_height, length(rows))
+  }
+
   # Keep adding heights bottom-to-top
   for (i in rev(seq_along(rows))) {
     table <- gtable_add_rows(table, row_height[i], pos = rows[i] + row_shift)
@@ -86,6 +90,10 @@ weave_panel_cols <- function(table, table2, col_shift, col_width,
   # Ensure left-to-right ordering of unique panels
   cols <- panel_cols(table)
   cols <- sort(unique(cols[[pos]]))
+
+  if (length(col_width) == 1 && length(cols) != 1) {
+    col_width <- rep(col_width, length(cols))
+  }
 
   # Keep adding widths right-to-left
   for (i in rev(seq_along(cols))) {

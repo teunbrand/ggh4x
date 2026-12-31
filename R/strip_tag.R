@@ -218,7 +218,7 @@ StripTag <- ggproto(
   },
 
   incorporate_wrap = function(self, panels, position,
-                              clip = "off", sizes) {
+                              clip = "off") {
     strip <- unlist(unname(self$strips), recursive = FALSE)[[position]]
     layout <- panels$layout[grepl("^panel", panels$layout$name), , drop = FALSE]
     t <- layout$t[strip$t]
