@@ -262,12 +262,20 @@ FacetGrid2 <- ggproto(
       render <- rep(TRUE, nrow(base))
     }
 
-    # Create panel info dataset
-    panel <- id(base, drop = TRUE)
-    panel <- factor(panel, levels = seq_len(attr(panel, "n")))
+    # Create panel info
+    panel <- id(base)
+    panel <- factor(panel, levels = seq_len(attr(panel, "n", exact = TRUE)))
 
-    rows <- if (!length(names(rows))) rep(1L, length(panel)) else id(base[names(rows)], drop = TRUE)
-    cols <- if (!length(names(cols))) rep(1L, length(panel)) else id(base[names(cols)], drop = TRUE)
+    rows <- if (!length(names(rows))) {
+      rep(1L, length(panel))
+    } else {
+      id(base[names(rows)])
+    }
+    cols <- if (!length(names(cols))) {
+      rep(1L, length(panel))
+    } else {
+      id(base[names(cols)])
+    }
 
     panels <- data_frame0(PANEL = panel, ROW = rows, COL = cols, base, .render = render)
     panels <- panels[order(panels$PANEL), , drop = FALSE]

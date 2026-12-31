@@ -68,6 +68,32 @@ test_that("facet_nested returns helpful error messages", {
 
 # Strip nesting tests -----------------------------------------------------
 
+test_that("facet_nested inherits strip clipping from the theme", {
+  strip_clip <- function(plot) {
+    g <- ggplotGrob(plot)
+    strips <- g$grobs[startsWith(g$layout$name, "strip-")]
+    unique(unlist(lapply(strips, function(strip) strip$layout$clip)))
+  }
+
+  p <- ggplot(mpg, aes(displ, hwy)) + geom_point()
+  nested <- p + facet_nested(
+    drv ~ cyl + year, scales = "free_x", space = "free_x"
+  )
+  expect_identical(strip_clip(nested + theme(strip.clip = "off")), "off")
+  expect_identical(strip_clip(nested + theme(strip.clip = "on")), "on")
+  expect_identical(strip_clip(nested + theme(strip.clip = "inherit")), "inherit")
+
+  explicit <- p + facet_nested(
+    drv ~ cyl + year, strip = strip_nested(clip = "on")
+  )
+  expect_identical(strip_clip(explicit + theme(strip.clip = "off")), "on")
+
+  explicit <- p + facet_nested(
+    drv ~ cyl + year, strip = strip_nested(clip = "off")
+  )
+  expect_identical(strip_clip(explicit + theme(strip.clip = "on")), "off")
+})
+
 test_that("facet_nested rejects invalid strips", {
   f <- quote(facet_nested(~ Species, strip = "dummy"))
   expect_error(eval(f), "valid strip")
@@ -379,6 +405,76 @@ test_that("facet_nested vertical bleeding works", {
 })
 
 
+# Stretch tests -----------------------------------------------------------
+
+test_that("stretched strips look correct", {
+
+  df <- data.frame(
+    i = c("A", "A", "B", NA),
+    j = c("X", "Y", NA, "Z"),
+    k = c("i", "j", NA, NA),
+    x = 1
+  )
+
+  g <- ggplot(df, aes(x, x)) +
+    geom_point() +
+    facet_nested(
+      ~i + j + k,
+      strip = strip_nested(stretch = TRUE)
+    ) +
+    theme(strip.background = element_rect(colour = "black"))
+
+  vdiffr::expect_doppelganger(
+    "nested strips with stretches",
+    g
+  )
+})
+
+test_that("stretched strips works as expected", {
+
+  df <- data.frame(
+    i = c("A", "A", "B", NA),
+    j = c("X", "Y", NA, "Z"),
+    k = c("i", "j", NA, NA),
+    x = 1
+  )
+
+  g <- ggplot(df, aes(x, x)) +
+    geom_point() +
+    theme(strip.background = element_rect(colour = "black"))
+
+  case <- g + facet_nested(
+    ~i + j + k,
+    strip = strip_nested(stretch = TRUE)
+  )
+  ctrl <- g + facet_nested(
+    ~i + j + k,
+    strip = strip_nested(stretch = FALSE)
+  )
+
+  case <- ggplotGrob(case)
+  ctrl <- ggplotGrob(ctrl)
+
+  ctrl <- gtable_filter(ctrl, "strip")
+  case <- gtable_filter(case, "strip")
+
+  # B/NA/NA -> B (reduce number of strips by 2)
+  # NA/Z/NA -> NA/Z (reduce number of strips by 1)
+  expect_equal(nrow(case$layout), nrow(ctrl$layout) - 3)
+
+  grab_label <- function(grob) {
+    grob$grobs[[1]]$children[[2]]$children[[1]]$label
+  }
+
+  ctrl <- vapply(ctrl$grobs, grab_label, character(1))
+  expect_equal(ctrl, c("A", "B", NA, "X", "Y", NA, "Z", "i", "j", NA, NA))
+  case <- vapply(case$grobs, grab_label, character(1))
+  expect_equal(case, c("A", "B", NA, "X", "Y", "Z", "i", "j"))
+
+})
+
+
+
 # Miscellaneous tests -----------------------------------------------------
 
 test_that("facet_nested handles combined datasets with missing inner variables", {
@@ -416,4 +512,18 @@ test_that("facet_nested handles combined datasets with missing inner variables",
   expect_equal(length(ctrl_striplabels) - length(test_striplabels), 3)
   expect_equal(ctrl_striplabels, c("1", "A", "1", "B", "2", "A", "2", 'B'))
   expect_equal(test_striplabels, c("1", "2", "A", "B", ""))
+})
+
+test_that("facet_nested maps NA and ordered faceting variables to panels", {
+  df_na <- data.frame(
+    x = 1:3,
+    y = 1:3,
+    a = c("x", "x", NA),
+    b = ordered(c("1", "2", "3"))
+  )
+  p <- ggplot(df_na, aes(x, y)) +
+    geom_point() +
+    facet_nested(~ a + b)
+  ld <- layer_data(p)
+  expect_equal(ld$PANEL, factor(1:3))
 })

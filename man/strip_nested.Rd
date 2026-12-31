@@ -5,9 +5,10 @@
 \title{Nested strips}
 \usage{
 strip_nested(
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed = FALSE,
+  stretch = FALSE,
   text_x = NULL,
   text_y = NULL,
   background_x = NULL,
@@ -18,8 +19,8 @@ strip_nested(
 }
 \arguments{
 \item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+the background boxes. Can be either \code{"inherit"}, \code{"on"} or
+\code{"off"}. \code{NULL} (default) will lookup the theme's \code{strip.clip} setting.}
 
 \item{size}{A \code{character(1)} stating that the strip margins in different
 layers remain \code{"constant"} or are \code{"variable"}.}
@@ -28,12 +29,17 @@ layers remain \code{"constant"} or are \code{"variable"}.}
 variables is allowed when the higher-layer variables are separate. See
 details.}
 
+\item{stretch}{A \code{logical(1)} indicating whether missing labels
+(empty strings or \code{"NA"} labels) mark additional area for higher-layer
+strips to stretch into. Lower-layer strips do not stretch into area
+of higher level strips. See details.}
+
 \item{text_x, text_y}{A \code{list()} with
-\code{\link[ggplot2:element]{element_text()}} elements. See the details
+\code{\link[ggplot2:element_text]{element_text()}} elements. See the details
 section in \code{\link[=strip_themed]{strip_themed()}}.}
 
 \item{background_x, background_y}{A \code{list()} with
-\code{\link[ggplot2:element]{element_rect()}} elements. See the details
+\code{\link[ggplot2:element_rect]{element_rect()}} elements. See the details
 section in \code{\link[=strip_themed]{strip_themed()}}.}
 
 \item{by_layer_x, by_layer_y}{A \code{logical(1)} that when \code{TRUE}, maps the
@@ -70,6 +76,18 @@ following:
 Whereas \code{bleed = TRUE} would allow the following:
 
 \verb{[_1_][___2____]} \cr \verb{[___3____][_4_]}
+
+The \code{stretch} argument determines what happens with missing labels that
+get \code{"NA"} due to factor levels or empty labels \code{""} due to missing
+variables in layer-level data. For example a strip with
+\code{stretch = FALSE} (default) can render like so:
+
+\verb{[___1____][_2__][_NA_]} \cr \verb{[_3_][_4_][_NA_][_5__]}
+
+The strip changes to the following with \code{stretch = TRUE}, where \verb{2*} is
+stretching space for the \code{2} label.
+
+\verb{[___1____][_2__][_NA_]} \cr \verb{[_3_][_4_][_2*_][_5__]}
 }
 \examples{
 # A standard plot
@@ -87,10 +105,10 @@ p + facet_nested_wrap(vars(cyl, drv))
 p + facet_wrap2(vars(cyl, drv), strip = strip_nested(bleed = TRUE))
 }
 \seealso{
-Other strips: 
-\code{\link{strip_split}()},
-\code{\link{strip_tag}()},
-\code{\link{strip_themed}()},
-\code{\link{strip_vanilla}()}
+Other strips:
+\code{\link[=strip_split]{strip_split()}},
+\code{\link[=strip_tag]{strip_tag()}},
+\code{\link[=strip_themed]{strip_themed()}},
+\code{\link[=strip_vanilla]{strip_vanilla()}}
 }
 \concept{strips}

@@ -58,6 +58,16 @@ test_that("facet_manual can build correct plots", {
   expect_equal(unname(panels$t), unname(strips$t) + 1)
 })
 
+test_that("facet_manual uses inside placement when the theme leaves it unset", {
+  p <- ggplot(iris, aes(Sepal.Length, Sepal.Width)) +
+    geom_point() +
+    facet_manual(vars(Species), design = "#A\nB#\n#C") +
+    theme_void()
+
+  inside <- ggplotGrob(p + theme(strip.placement = "inside"))
+  expect_identical(ggplotGrob(p)$layout, inside$layout)
+})
+
 test_that("facet_manual can assume layouts", {
   design <- matrix(c(3,3,2,1), 2, 2)
   p <- ggplot(mtcars, aes(mpg, wt)) +
@@ -85,6 +95,20 @@ test_that("facet_manual can assume layouts", {
   strips <- gt[grepl("^strip-r-", gt$name), , drop = FALSE]
   # 1 offset for axis, 1 offset for padding, 1 offset for strip
   expect_equal(unname(panels$r), unname(strips$r) - 3)
+})
+
+test_that("facet_manual maps NA and ordered faceting variables to panels", {
+  df_na <- data.frame(
+    x = 1:3,
+    y = 1:3,
+    a = c("x", "y", NA),
+    b = ordered(c("1", "2", "3"))
+  )
+  p <- ggplot(df_na, aes(x, y)) +
+    geom_point() +
+    facet_manual(vars(a, b), design = matrix(1:3, nrow = 1))
+  ld <- layer_data(p)
+  expect_equal(ld$PANEL, factor(1:3))
 })
 
 # Visual tests ------------------------------------------------------------

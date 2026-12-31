@@ -285,7 +285,7 @@ FacetWrap2 <- ggproto(
 
     row_ind <- row(empties)
     col_ind <- col(empties)
-    inside <- (theme$strip.placement %||% "inside") == "inside"
+    inside <- (calc_element("strip.placement", theme) %||% "inside") == "inside"
 
     bottom_empty <- apply(empties, 2, function(x) c(diff(x) == 1, FALSE))
     if (any(bottom_empty)) {

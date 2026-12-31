@@ -1,5 +1,19 @@
 # ggh4x (development version)
 
+* `facet_manual()` now works when the theme leaves `strip.placement` unset,
+  as in `theme_void()` (#217).
+* Incorporated `from_theme()` in many default aesthetics, allow the new layer
+  defaults to be controlled from the theme (#210)
+* Most strips now have `clip = NULL` defaults that inherit from the theme (#212).
+* New `save_plot()` function that wraps `ggsave()` but automatically defaults
+  its size to innate dimensions set by `force_panelsizes()` or the new 
+  `theme(panel.widths, panel.heights)` settings (#187).
+* `weave_factors()` keeps factor codes integer when replacing missing values
+  and reuses existing empty levels (#223).
+* New argument `strip_nested(stretch)` to control stretching of
+  non-missing strip cells over missing strip cells that have empty strings or 
+  'NA' as labels (#215).
+
 # ggh4x 0.3.1
 
 This is a patch release with no new features or bug fixes.
