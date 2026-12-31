@@ -27,6 +27,10 @@ NULL
 #'   variable is placed the furthest away from the panels. Strips are
 #'   automatically grouped when they span a nested variable.
 #'
+#'   Clipping can hide part of a border drawn on a strip boundary, for
+#'   example with [element_part_rect()]. Use `strip_nested(clip = "off")`
+#'   to show the full line width.
+#'
 #'   The `bleed` argument controls whether lower-layer strips are allowed
 #'   to be merged when higher-layer strips are different, i.e. they can bleed
 #'   over hierarchies. Suppose the `strip_vanilla()` behaviour would be the

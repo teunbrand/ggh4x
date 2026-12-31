@@ -5,7 +5,7 @@
 \title{Nested strips}
 \usage{
 strip_nested(
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed = FALSE,
   text_x = NULL,
@@ -17,9 +17,10 @@ strip_nested(
 )
 }
 \arguments{
-\item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+\item{clip}{Controls clipping at the strip boundary. The default (\code{NULL})
+uses the theme's \code{strip.clip} setting. Set \code{"on"} to clip the strip,
+\code{"off"} to allow drawing outside it, or \code{"inherit"} to use the parent
+viewport's clipping setting.}
 
 \item{size}{A \code{character(1)} stating that the strip margins in different
 layers remain \code{"constant"} or are \code{"variable"}.}
@@ -54,6 +55,10 @@ the default strip for \code{\link[=facet_nested]{facet_nested()}} and
 The display order is always such that the outermost
 variable is placed the furthest away from the panels. Strips are
 automatically grouped when they span a nested variable.
+
+Clipping can hide part of a border drawn on a strip boundary, for
+example with \code{\link[=element_part_rect]{element_part_rect()}}. Use \code{strip_nested(clip = "off")}
+to show the full line width.
 
 The \code{bleed} argument controls whether lower-layer strips are allowed
 to be merged when higher-layer strips are different, i.e. they can bleed

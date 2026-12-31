@@ -5,7 +5,7 @@
 \title{Strip with themed boxes and texts}
 \usage{
 strip_themed(
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   text_x = NULL,
   text_y = NULL,
@@ -16,9 +16,10 @@ strip_themed(
 )
 }
 \arguments{
-\item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+\item{clip}{Controls clipping at the strip boundary. The default (\code{NULL})
+uses the theme's \code{strip.clip} setting. Set \code{"on"} to clip the strip,
+\code{"off"} to allow drawing outside it, or \code{"inherit"} to use the parent
+viewport's clipping setting.}
 
 \item{size}{A \code{character(1)} stating that the strip margins in different
 layers remain \code{"constant"} or are \code{"variable"}.}

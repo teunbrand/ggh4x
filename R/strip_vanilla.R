@@ -4,9 +4,10 @@
 #'
 #' Strips with the style of vanilla ggplot2.
 #'
-#' @param clip A `character(1)` that controls whether text labels are clipped to
-#'   the background boxes. Can be either `"inherit"`, `"on"` or
-#'   `"off"`. `NULL` (default) will lookup the theme's `strip.clip` setting.
+#' @param clip Controls clipping at the strip boundary. The default (`NULL`)
+#'   uses the theme's `strip.clip` setting. Set `"on"` to clip the strip,
+#'   `"off"` to allow drawing outside it, or `"inherit"` to use the parent
+#'   viewport's clipping setting.
 #' @param size A `character(1)` stating that the strip margins in different
 #'   layers remain `"constant"` or are `"variable"`.
 #'

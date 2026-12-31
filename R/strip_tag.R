@@ -10,6 +10,9 @@
 #'   order of horizontal versus "vertical" labels in facets with a grid layout.
 #' @param just A `<numeric[2]>` setting the horizontal and vertical
 #'   justification of placing the textbox.
+#' @param clip A `character(1)` that controls whether text labels are clipped to
+#'   the background boxes. Can be either `"inherit"` (default), `"on"` or
+#'   `"off"`.
 #' @inheritParams strip_themed
 #'
 #' @return A `StripTag` ggproto object that can be given as an argument to

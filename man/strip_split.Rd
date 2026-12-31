@@ -6,7 +6,7 @@
 \usage{
 strip_split(
   position = c("top", "left"),
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed = FALSE,
   text_x = NULL,
@@ -25,9 +25,10 @@ must match the length of variables provided to the \code{facets} argument in
 wrap/manual layouts, or those provided to the \code{rows} and \code{cols} arguments
 in the grid layout.}
 
-\item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+\item{clip}{Controls clipping at the strip boundary. The default (\code{NULL})
+uses the theme's \code{strip.clip} setting. Set \code{"on"} to clip the strip,
+\code{"off"} to allow drawing outside it, or \code{"inherit"} to use the parent
+viewport's clipping setting.}
 
 \item{size}{A \code{character(1)} stating that the strip margins in different
 layers remain \code{"constant"} or are \code{"variable"}.}
