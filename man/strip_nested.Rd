@@ -8,6 +8,7 @@ strip_nested(
   clip = NULL,
   size = "constant",
   bleed = FALSE,
+  stretch = FALSE,
   text_x = NULL,
   text_y = NULL,
   background_x = NULL,
@@ -27,6 +28,11 @@ layers remain \code{"constant"} or are \code{"variable"}.}
 \item{bleed}{A \code{logical(1)} indicating whether merging of lower-layer
 variables is allowed when the higher-layer variables are separate. See
 details.}
+
+\item{stretch}{A \code{logical(1)} indicating whether missing labels
+(empty strings or \code{"NA"} labels) mark additional area for higher-layer
+strips to stretch into. Lower-layer strips do not stretch into area
+of higher level strips. See details.}
 
 \item{text_x, text_y}{A \code{list()} with
 \code{\link[ggplot2:element_text]{element_text()}} elements. See the details
@@ -70,6 +76,18 @@ following:
 Whereas \code{bleed = TRUE} would allow the following:
 
 \verb{[_1_][___2____]} \cr \verb{[___3____][_4_]}
+
+The \code{stretch} argument determines what happens with missing labels that
+get \code{"NA"} due to factor levels or empty labels \code{""} due to missing
+variables in layer-level data. For example a strip with
+\code{stretch = FALSE} (default) can render like so:
+
+\verb{[___1____][_2__][_NA_]} \cr \verb{[_3_][_4_][_NA_][_5__]}
+
+The strip changes to the following with \code{stretch = TRUE}, where \verb{2*} is
+stretching space for the \code{2} label.
+
+\verb{[___1____][_2__][_NA_]} \cr \verb{[_3_][_4_][_2*_][_5__]}
 }
 \examples{
 # A standard plot

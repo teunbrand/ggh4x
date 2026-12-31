@@ -12,6 +12,10 @@ NULL
 #' @param bleed A `logical(1)` indicating whether merging of lower-layer
 #'   variables is allowed when the higher-layer variables are separate. See
 #'   details.
+#' @param stretch A `logical(1)` indicating whether missing labels
+#'   (empty strings or `"NA"` labels) mark additional area for higher-layer
+#'   strips to stretch into. Lower-layer strips do not stretch into area
+#'   of higher level strips. See details.
 #' @param text_x,text_y A `list()` with
 #'   [`element_text()`][ggplot2::element_text()] elements. See the details
 #'   section in [`strip_themed()`][strip_themed()].
@@ -43,6 +47,18 @@ NULL
 #'
 #'   `[_1_][___2____]` \cr `[___3____][_4_]`
 #'
+#'   The `stretch` argument determines what happens with missing labels that
+#'   get `"NA"` due to factor levels or empty labels `""` due to missing
+#'   variables in layer-level data. For example a strip with
+#'   `stretch = FALSE` (default) can render like so:
+#'
+#'   `[___1____][_2__][_NA_]` \cr `[_3_][_4_][_NA_][_5__]`
+#'
+#'   The strip changes to the following with `stretch = TRUE`, where `2*` is
+#'   stretching space for the `2` label.
+#'
+#'   `[___1____][_2__][_NA_]` \cr `[_3_][_4_][_2*_][_5__]`
+#'
 #' @return A `StripNested` ggproto object that can be given as an argument to
 #'   facets in ggh4x.
 #' @export
@@ -67,6 +83,7 @@ strip_nested <- function(
   clip = NULL,
   size = "constant",
   bleed = FALSE,
+  stretch = FALSE,
   text_x = NULL,
   text_y = NULL,
   background_x = NULL,
@@ -79,7 +96,8 @@ strip_nested <- function(
   params <- list(
     clip = clip,
     size = size,
-    bleed = isTRUE(bleed)
+    bleed = isTRUE(bleed),
+    stretch = isTRUE(stretch)
   )
 
   given_elements = list(
@@ -107,7 +125,7 @@ strip_nested <- function(
 StripNested <- ggproto(
   "StripNested", StripThemed,
 
-  params = list(bleed = FALSE),
+  params = list(bleed = FALSE, stretch = FALSE),
 
   assemble_strip = function(self, labels, position, elements,
                             params, layout) {
@@ -153,10 +171,20 @@ StripNested <- ggproto(
     layout <- data_frame0(
       t = panel[starts], b = panel[ends],
       l = panel[starts], r = panel[ends],
-      layer = rep(seq_along(lens), lengths(lens))
+      layer = rep(seq_along(lens), lengths(lens)),
+      layer_end = rep(seq_along(lens), lengths(lens))
     )
     index  <- layout$layer
     labels <- labels[cbind(starts, index)]
+
+    if (isTRUE(params$stretch)) {
+      missing_labels <- labels %in% c("NA", "", NA_character_)
+      layout <- stretch_strips(layout, missing_labels)
+      keep <- !is.na(layout$layer)
+      labels <- labels[keep]
+      layout <- vec_slice(layout, keep)
+      index <- layout$layer
+    }
 
     # Business as usual
     elems  <- self$init_strip(elements, position, index)
@@ -176,28 +204,68 @@ StripNested <- ggproto(
                                 layout, dim, clip)
       return(out)
     }
+    layout$grobs <- strip
+
     empty_strips <- length(strip) == 0 ||
       all(vapply(strip, is.zero, logical(1)))
-    if (!empty_strips) {
-      index <- layout$layer
-      if (position %in% c("bottom", "right")) {
-        index  <- dim[2] - index + 1
-        width  <- rev(width)
-        height <- rev(height)
-      }
-      if (position %in% c("top", "bottom")) {
-        gt <- gtable(widths = width[1], height = height)
-        strip <- mapply(function(x, i) {
-          gtable_add_grob(gt, x, t = i, l = 1, clip = clip)
-        }, x = strip, i = index, SIMPLIFY = FALSE)
-      } else {
-        gt <- gtable(widths = width, height = height[1])
-        strip <- mapply(function(x, i) {
-          gtable_add_grob(gt, x, t = 1, l = i, clip = clip)
-        }, x = strip, i = index, SIMPLIFY = FALSE)
-      }
+    if (empty_strips) {
+      return(layout)
     }
-    layout$grobs <- strip
+    index <- layout$layer
+    stretch <- layout$layer_end
+    if (position %in% c("bottom", "right")) {
+      # Bottom-to-top and right-to-left strip arrangements
+      # re-index to top-to-bottom/left-to-right cells
+      index   <- dim[2] - index + 1
+      stretch <- dim[2] - stretch + 1
+      width  <- rev(width)
+      height <- rev(height)
+    }
+    t <- r <- b <- l <- rep(1L, length(index))
+    if (position %in% c("top", "bottom")) {
+      width <- width[1]
+      t <- pmin(index, stretch)
+      b <- pmax(index, stretch)
+    } else {
+      height <- height[1]
+      r <- pmin(index, stretch)
+      l <- pmax(index, stretch)
+    }
+    template <- gtable(widths = width, heights = height)
+    layout$grobs <- Map(
+      gtable_add_grob,
+      grobs = strip,
+      t = t,
+      r = r,
+      b = b,
+      l = l,
+      MoreArgs = list(x = template, clip = clip)
+    )
     layout
   }
 )
+
+stretch_strips <- function(layout, missing_labels) {
+  if (!any(missing_labels)) {
+    return(layout)
+  }
+  position <- c("t", "b", "l", "r")
+  missing_index <- which(missing_labels)
+  missing <- vec_slice(layout, i = missing_index)
+  for (i in seq_len(nrow(missing))) {
+    layer <- missing$layer[i]
+    # We're looking for strips at the same panel(s) with a lower layer index
+    matched <- vec_in(layout[, position], missing[i, position])
+    matched <- matched & layout$layer < layer
+    matched <- which(matched & !missing_labels)
+    if (length(matched) == 0) {
+      next
+    }
+    if (length(matched) > 1) {
+      matched <- matched[which.max(layout$layer[matched])][[1]]
+    }
+    layout$layer_end[matched] <- missing$layer[i]
+    layout[missing_index[i], ] <- NA
+  }
+  layout
+}
