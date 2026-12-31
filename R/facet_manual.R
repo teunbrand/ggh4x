@@ -164,8 +164,8 @@ FacetManual <- ggproto(
 
     base <- combine_vars(data, params$plot_env, vars, drop = params$drop)
     rownames(base) <- NULL
-    id <- id(base, drop = TRUE)
-    n <- attr(id, "n")
+    id <- id(base)
+    n <- attr(id, "n", exact = TRUE)
 
     if (n > nrow(layout)) {
       n  <- nrow(layout)
@@ -213,8 +213,8 @@ FacetManual <- ggproto(
     }
 
     facet_vals <- eval_facets(vars, data, params$.possible_columns)
-    facet_vals[] <- lapply(facet_vals[], as.factor)
-    layout[] <- lapply(layout[], as.factor)
+    facet_vals[] <- lapply(facet_vals[], as_unordered_factor)
+    layout[] <- lapply(layout[], as_unordered_factor)
 
     missing_facets <- setdiff(names(vars), names(facet_vals))
     if (length(missing_facets) > 0) {

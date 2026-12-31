@@ -417,3 +417,17 @@ test_that("facet_nested handles combined datasets with missing inner variables",
   expect_equal(ctrl_striplabels, c("1", "A", "1", "B", "2", "A", "2", 'B'))
   expect_equal(test_striplabels, c("1", "2", "A", "B", ""))
 })
+
+test_that("facet_nested maps NA and ordered faceting variables to panels", {
+  df_na <- data.frame(
+    x = 1:3,
+    y = 1:3,
+    a = c("x", "x", NA),
+    b = ordered(c("1", "2", "3"))
+  )
+  p <- ggplot(df_na, aes(x, y)) +
+    geom_point() +
+    facet_nested(~ a + b)
+  ld <- layer_data(p)
+  expect_equal(ld$PANEL, factor(1:3))
+})
