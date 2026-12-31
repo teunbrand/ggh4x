@@ -110,6 +110,15 @@ test_that("facet_wrap2 applies the ggplot2 free space constraints", {
   expect_warning(facet_wrap2(~cyl, ncol = 2, space = "free_y"), "ncol")
   fixed <- p + facet_wrap2(~cyl, space = "free_y") + theme(aspect.ratio = 1)
   expect_error(ggplotGrob(fixed), "fixed aspect ratio")
+
+  for (space in c("free_x", "free_y")) {
+    fixed <- p + coord_fixed() + facet_wrap2(~cyl, space = space)
+    table <- ggplotGrob(fixed)
+    width <- as.numeric(table$widths[panel_cols(table)$l[1]])
+    height <- as.numeric(table$heights[panel_rows(table)$t[1]])
+    ratio <- diff(range(mtcars$drat)) / diff(range(mtcars$disp))
+    expect_equal(height / width, ratio)
+  }
 })
 
 test_that("facet_wrap2() can remove some labels", {

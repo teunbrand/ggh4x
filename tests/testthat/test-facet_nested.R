@@ -69,6 +69,21 @@ test_that("nested facets respect layer layouts", {
   }
 })
 
+test_that("repeated layers visit each margin panel once", {
+  data <- expand.grid(a = 1:2, b = 1:2)
+  p <- ggplot(data, aes(a, b))
+  rows <- p + geom_point(layout = "fixed_rows") +
+    facet_nested(a ~ b, margins = "b")
+  cols <- p + geom_point(layout = "fixed_cols") +
+    facet_nested(a ~ b, margins = "a")
+  for (plot in list(rows, cols)) {
+    points <- layer_data(plot)
+    expect_equal(as.integer(table(points$PANEL)), rep(2L, 6))
+    expect_setequal(points$x, 1:2)
+    expect_setequal(points$y, 1:2)
+  }
+})
+
 test_that("facet_nested returns helpful error messages", {
   # Upon misspelled formula
   ctrl <- basic + facet_nested(~ nester + Species)

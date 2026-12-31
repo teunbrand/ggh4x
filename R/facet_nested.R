@@ -146,20 +146,15 @@ FacetNested <- ggproto(
       return(data)
     }
 
-    margin_vars <- list(intersect(names(rows), names(data)),
-                        intersect(names(cols), names(data)))
-
-    # Add variables
+    # Expanding the other dimension below also covers its margin panels.
+    map_rows <- if (!identical(layer_layout, "fixed_cols")) rows
+    map_cols <- if (!identical(layer_layout, "fixed_rows")) cols
+    margin_vars <- list(intersect(names(map_rows), names(data)),
+                        intersect(names(map_cols), names(data)))
     data <- reshape_add_margins(data, margin_vars, params$margins)
-    facet_vals <- eval_facets(c(rows, cols), data, params$.possible_columns)
-
-    # Repeat over the other dimension without expanding partial nests.
-    if (identical(layer_layout, "fixed_rows")) {
-      facet_vals <- facet_vals[setdiff(names(facet_vals), names(cols))]
-    }
-    if (identical(layer_layout, "fixed_cols")) {
-      facet_vals <- facet_vals[setdiff(names(facet_vals), names(rows))]
-    }
+    facet_vals <- eval_facets(
+      c(map_rows, map_cols), data, params$.possible_columns
+    )
 
     # Only set as missing if it has no variable in that direction
     missing_facets <- character(0)

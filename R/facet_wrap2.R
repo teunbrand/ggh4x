@@ -179,17 +179,18 @@ FacetWrap2 <- ggproto(
     widths  <- params$widths  %||% unit(1, "null")
     heights <- params$heights %||% unit(abs(aspect %||% 1), "null")
 
-    # Panels can run from right to left or from bottom to top.
     space <- params$space_free
     if (!is.null(theme$aspect.ratio) && (isTRUE(space$x) || isTRUE(space$y))) {
       cli::cli_abort("Free space cannot be mixed with a fixed aspect ratio.")
     }
-    if (isTRUE(space$x)) {
+    # Shared scales already have equal spans. Keep the coordinate aspect
+    # ratio intact and order free scales by physical position.
+    if (isTRUE(space$x) && params$free$x) {
       ids <- layout$PANEL[order(layout$COL)]
       spans <- vapply(ids, function(i) diff(ranges[[i]]$x.range), numeric(1))
       widths <- unit(spans, "null")
     }
-    if (isTRUE(space$y)) {
+    if (isTRUE(space$y) && params$free$y) {
       ids <- layout$PANEL[order(layout$ROW)]
       spans <- vapply(ids, function(i) diff(ranges[[i]]$y.range), numeric(1))
       heights <- unit(spans * abs(aspect), "null")
