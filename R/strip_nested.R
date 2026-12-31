@@ -174,8 +174,9 @@ StripNested <- ggproto(
     index  <- layout$layer
     labels <- labels[cbind(starts, index)]
 
-    missing_labels <- labels %in% c("NA", "")
-    if (TRUE) {
+
+    if (isTRUE(params$stretch)) {
+      missing_labels <- labels %in% c("NA", "")
       layout <- stretch_strips(layout, missing_labels)
       keep <- !is.na(layout$layer)
       labels <- labels[keep]
