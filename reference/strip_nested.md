@@ -13,6 +13,7 @@ strip_nested(
   clip = NULL,
   size = "constant",
   bleed = FALSE,
+  stretch = FALSE,
   text_x = NULL,
   text_y = NULL,
   background_x = NULL,
@@ -39,6 +40,13 @@ strip_nested(
 
   A `logical(1)` indicating whether merging of lower-layer variables is
   allowed when the higher-layer variables are separate. See details.
+
+- stretch:
+
+  A `logical(1)` indicating whether missing labels (empty strings or
+  `"NA"` labels) mark additional area for higher-layer strips to stretch
+  into. Lower-layer strips do not stretch into area of higher level
+  strips. See details.
 
 - text_x, text_y:
 
@@ -92,6 +100,20 @@ Whereas `bleed = TRUE` would allow the following:
 
 `[_1_][___2____]`  
 `[___3____][_4_]`
+
+The `stretch` argument determines what happens with missing labels that
+get `"NA"` due to factor levels or empty labels `""` due to missing
+variables in layer-level data. For example a strip with
+`stretch = FALSE` (default) can render like so:
+
+`[___1____][_2__][_NA_]`  
+`[_3_][_4_][_NA_][_5__]`
+
+The strip changes to the following with `stretch = TRUE`, where `2*` is
+stretching space for the `2` label.
+
+`[___1____][_2__][_NA_]`  
+`[_3_][_4_][_2*_][_5__]`
 
 ## See also
 

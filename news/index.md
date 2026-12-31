@@ -25,6 +25,10 @@
   keeps factor codes integer when replacing missing values and reuses
   existing empty levels
   ([\#223](https://github.com/teunbrand/ggh4x/issues/223)).
+- New argument `strip_nested(stretch)` to control stretching of
+  non-missing strip cells over missing strip cells that have empty
+  strings or ‘NA’ as labels
+  ([\#215](https://github.com/teunbrand/ggh4x/issues/215)).
 
 ## ggh4x 0.3.1
 

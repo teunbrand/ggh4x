@@ -55,6 +55,7 @@ the default strip for <code><a href="facet_nested.html">facet_nested()</a></code
 <span>  clip <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  size <span class="op">=</span> <span class="st">"constant"</span>,</span>
 <span>  bleed <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  stretch <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  text_x <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  text_y <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  background_x <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -83,6 +84,13 @@ layers remain <code>"constant"</code> or are <code>"variable"</code>.</p></dd>
 <dd><p>A <code>logical(1)</code> indicating whether merging of lower-layer
 variables is allowed when the higher-layer variables are separate. See
 details.</p></dd>
+
+
+<dt id="arg-stretch">stretch<a class="anchor" aria-label="anchor" href="#arg-stretch"></a></dt>
+<dd><p>A <code>logical(1)</code> indicating whether missing labels
+(empty strings or <code>"NA"</code> labels) mark additional area for higher-layer
+strips to stretch into. Lower-layer strips do not stretch into area
+of higher level strips. See details.</p></dd>
 
 
 <dt id="arg-text-x-text-y">text_x, text_y<a class="anchor" aria-label="anchor" href="#arg-text-x-text-y"></a></dt>
@@ -124,6 +132,14 @@ following:</p>
 <p><code>[_1_][___2____]</code> <br><code>[_3_][_3_][_4_]</code></p>
 <p>Whereas <code>bleed = TRUE</code> would allow the following:</p>
 <p><code>[_1_][___2____]</code> <br><code>[___3____][_4_]</code></p>
+<p>The <code>stretch</code> argument determines what happens with missing labels that
+get <code>"NA"</code> due to factor levels or empty labels <code>""</code> due to missing
+variables in layer-level data. For example a strip with
+<code>stretch = FALSE</code> (default) can render like so:</p>
+<p><code>[___1____][_2__][_NA_]</code> <br><code>[_3_][_4_][_NA_][_5__]</code></p>
+<p>The strip changes to the following with <code>stretch = TRUE</code>, where <code>2*</code> is
+stretching space for the <code>2</code> label.</p>
+<p><code>[___1____][_2__][_NA_]</code> <br><code>[_3_][_4_][_2*_][_5__]</code></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
