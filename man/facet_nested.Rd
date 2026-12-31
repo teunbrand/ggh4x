@@ -10,7 +10,7 @@ facet_nested(
   scales = "fixed",
   space = "fixed",
   axes = "margins",
-  remove_labels = "none",
+  axis.labels = "all",
   independent = "none",
   shrink = TRUE,
   labeller = "label_value",
@@ -23,7 +23,8 @@ facet_nested(
   resect = unit(0, "mm"),
   render_empty = TRUE,
   strip = "nested",
-  bleed = NULL
+  bleed = NULL,
+  remove_labels = deprecated()
 )
 }
 \arguments{
@@ -72,14 +73,12 @@ of the following:
 \item{\code{"all"} or \code{TRUE}}{Draw the axes for every panel.}
 }}
 
-\item{remove_labels}{A \code{character(1)} or \code{logical(1)} determining whether
-axis text is displayed at inner panels. One of the following:
-\describe{
-\item{\code{"none"} or \code{FALSE}}{Display axis text at all axes (default).}
-\item{\code{"x"}}{Display axis text at outer margins and all inner y-axes.}
-\item{\code{"y"}}{Display axis text at outer margins and all inner x-axes.}
-\item{\code{"all"} or \code{TRUE}}{Only display axis text at the outer margins.}
-}}
+\item{axis.labels}{Determines whether to draw labels for interior axes when
+the \code{axes} argument is not \code{"margins"}. When \code{"all"} (default), all
+interior axes get labels. When \code{"margins"}, only the exterior axes get
+labels and the interior axes get none. When \code{"all_x"} or \code{"all_y"}, only
+draws the labels at the interior axes in the x- or y-direction
+respectively.}
 
 \item{independent}{A \code{character(1)} or \code{logical(1)} determining whether
 scales can vary within a row or column of panels, like they can be in
@@ -152,6 +151,15 @@ nesting line should be shortened.}
 
 \item{bleed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} the \code{bleed} argument has
 moved to the \code{strip_nested()} function.}
+
+\item{remove_labels}{A \code{character(1)} or \code{logical(1)} determining whether
+axis text is displayed at inner panels. One of the following:
+\describe{
+\item{\code{"none"} or \code{FALSE}}{Display axis text at all axes (default).}
+\item{\code{"x"}}{Display axis text at outer margins and all inner y-axes.}
+\item{\code{"y"}}{Display axis text at outer margins and all inner x-axes.}
+\item{\code{"all"} or \code{TRUE}}{Only display axis text at the outer margins.}
+}}
 }
 \value{
 A \emph{FacetNested} ggproto object that can be added to a plot.
