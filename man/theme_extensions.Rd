@@ -5,29 +5,11 @@
 \alias{ggh4x_theme_elements}
 \title{Theme extensions}
 \arguments{
-\item{ggh4x.facet.nestline}{An \code{\link[ggplot2:element]{element_line()}}
+\item{ggh4x.facet.nestline}{An \code{\link[ggplot2:element_line]{element_line()}}
 used as the parent for the \code{nest_line} argument in \code{\link[=facet_nested]{facet_nested()}} and
 \code{\link[=facet_nested_wrap]{facet_nested_wrap()}}. Inherits directly from the '\code{line}' theme element.}
 }
 \description{
 \pkg{ggh4x} registers a theme element for nesting lines in
 facet strips.
-}
-\details{
-The axis theme extensions were removed. Remove settings such as
-\code{ggh4x.axis.nestline.x} from \code{theme()}.
-Use \href{https://teunbrand.github.io/legendry/reference/guide_axis_nested.html}{\code{legendry::guide_axis_nested()}}
-for nested axes. For a plot \code{p} with x-axis labels separated by \code{"&"}, set
-\code{key} to the separator and set the bracket style in the guide's \code{theme}.
-
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{p + ggplot2::guides(x = legendry::guide_axis_nested(
-  key = "&",
-  angle = 70,
-  theme = legendry::theme_guide(
-    bracket = ggplot2::element_line(colour = "black", linewidth = 1)
-  )
-))
-}\if{html}{\out{</div>}}
-
-Use \code{levels_text} to style labels by nesting level.
 }
