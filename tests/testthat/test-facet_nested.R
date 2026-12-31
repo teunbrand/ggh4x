@@ -379,6 +379,76 @@ test_that("facet_nested vertical bleeding works", {
 })
 
 
+# Stretch tests -----------------------------------------------------------
+
+test_that("stretched strips look correct", {
+
+  df <- data.frame(
+    i = c("A", "A", "B", NA),
+    j = c("X", "Y", NA, "Z"),
+    k = c("i", "j", NA, NA),
+    x = 1
+  )
+
+  g <- ggplot(df, aes(x, x)) +
+    geom_point() +
+    facet_nested(
+      ~i + j + k,
+      strip = strip_nested(stretch = TRUE)
+    ) +
+    theme(strip.background = element_rect(colour = "black"))
+
+  vdiffr::expect_doppelganger(
+    "nested strips with stretches",
+    g
+  )
+})
+
+test_that("stretched strips works as expected", {
+
+  df <- data.frame(
+    i = c("A", "A", "B", NA),
+    j = c("X", "Y", NA, "Z"),
+    k = c("i", "j", NA, NA),
+    x = 1
+  )
+
+  g <- ggplot(df, aes(x, x)) +
+    geom_point() +
+    theme(strip.background = element_rect(colour = "black"))
+
+  case <- g + facet_nested(
+    ~i + j + k,
+    strip = strip_nested(stretch = TRUE)
+  )
+  ctrl <- g + facet_nested(
+    ~i + j + k,
+    strip = strip_nested(stretch = FALSE)
+  )
+
+  case <- ggplotGrob(case)
+  ctrl <- ggplotGrob(ctrl)
+
+  ctrl <- gtable_filter(ctrl, "strip")
+  case <- gtable_filter(case, "strip")
+
+  # B/NA/NA -> B (reduce number of strips by 2)
+  # NA/Z/NA -> NA/Z (reduce number of strips by 1)
+  expect_equal(nrow(case$layout), nrow(ctrl$layout) - 3)
+
+  grab_label <- function(grob) {
+    grob$grobs[[1]]$children[[2]]$children[[1]]$label
+  }
+
+  ctrl <- vapply(ctrl$grobs, grab_label, character(1))
+  expect_equal(ctrl, c("A", "B", NA, "X", "Y", NA, "Z", "i", "j", NA, NA))
+  case <- vapply(case$grobs, grab_label, character(1))
+  expect_equal(case, c("A", "B", NA, "X", "Y", "Z", "i", "j"))
+
+})
+
+
+
 # Miscellaneous tests -----------------------------------------------------
 
 test_that("facet_nested handles combined datasets with missing inner variables", {
