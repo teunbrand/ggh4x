@@ -6,7 +6,7 @@
 \usage{
 strip_split(
   position = c("top", "left"),
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed = FALSE,
   text_x = NULL,
@@ -26,8 +26,8 @@ wrap/manual layouts, or those provided to the \code{rows} and \code{cols} argume
 in the grid layout.}
 
 \item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+the background boxes. Can be either \code{"inherit"}, \code{"on"} or
+\code{"off"}. \code{NULL} (default) will lookup the theme's \code{strip.clip} setting.}
 
 \item{size}{A \code{character(1)} stating that the strip margins in different
 layers remain \code{"constant"} or are \code{"variable"}.}
@@ -39,11 +39,11 @@ the details of \code{\link{strip_nested}} for more info. Note that currently,
 to \code{bleed = TRUE} can have unexpected results.}
 
 \item{text_x, text_y}{A \code{list()} with
-\code{\link[ggplot2:element]{element_text()}} elements. See the details
+\code{\link[ggplot2:element_text]{element_text()}} elements. See the details
 section in \code{\link[=strip_themed]{strip_themed()}}.}
 
 \item{background_x, background_y}{A \code{list()} with
-\code{\link[ggplot2:element]{element_rect()}} elements. See the details
+\code{\link[ggplot2:element_rect]{element_rect()}} elements. See the details
 section in \code{\link[=strip_themed]{strip_themed()}}.}
 
 \item{by_layer_x, by_layer_y}{A \code{logical(1)} that when \code{TRUE}, maps the
@@ -94,10 +94,10 @@ p + facet_grid2(vars(cyl, "year", year),
                 strip = strip_split(c("bottom", "left", "left")))
 }
 \seealso{
-Other strips: 
-\code{\link{strip_nested}()},
-\code{\link{strip_tag}()},
-\code{\link{strip_themed}()},
-\code{\link{strip_vanilla}()}
+Other strips:
+\code{\link[=strip_nested]{strip_nested()}},
+\code{\link[=strip_tag]{strip_tag()}},
+\code{\link[=strip_themed]{strip_themed()}},
+\code{\link[=strip_vanilla]{strip_vanilla()}}
 }
 \concept{strips}

@@ -132,7 +132,7 @@ variables. If specified as a character vector, it is the names of
 variables for which margins are to be created.}
 
 \item{nest_line}{a theme element, either \code{element_blank()} or inheriting
-from \code{\link[ggplot2:element]{ggplot2::element_line()}}. Lines are drawn between layers of strips
+from \code{\link[ggplot2:element_line]{ggplot2::element_line()}}. Lines are drawn between layers of strips
 indicating hierarchy. The element inherits from the
 \code{\link[=theme_extensions]{ggh4x.facet.nestline}} element in the theme.}
 
@@ -195,10 +195,10 @@ See \code{\link[=strip_nested]{strip_nested()}} for nested strips. See
 arguments. See \code{\link[grid:unit]{grid::unit()}} for the construction of a
 \code{unit} vector.
 
-Other facetting functions: 
-\code{\link{facet_grid2}()},
-\code{\link{facet_manual}()},
-\code{\link{facet_nested_wrap}()},
-\code{\link{facet_wrap2}()}
+Other facetting functions:
+\code{\link[=facet_grid2]{facet_grid2()}},
+\code{\link[=facet_manual]{facet_manual()}},
+\code{\link[=facet_nested_wrap]{facet_nested_wrap()}},
+\code{\link[=facet_wrap2]{facet_wrap2()}}
 }
 \concept{facetting functions}

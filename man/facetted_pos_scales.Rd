@@ -82,5 +82,5 @@ plot +
   )
 }
 \seealso{
-\code{\link[ggplot2:scale_continuous]{ggplot2::scale_x_continuous()}} and \code{scale_x_discrete}.
+\code{\link[ggplot2:scale_x_continuous]{ggplot2::scale_x_continuous()}} and \code{scale_x_discrete}.
 }

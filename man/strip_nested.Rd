@@ -5,7 +5,7 @@
 \title{Nested strips}
 \usage{
 strip_nested(
-  clip = "inherit",
+  clip = NULL,
   size = "constant",
   bleed = FALSE,
   text_x = NULL,
@@ -18,8 +18,8 @@ strip_nested(
 }
 \arguments{
 \item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+the background boxes. Can be either \code{"inherit"}, \code{"on"} or
+\code{"off"}. \code{NULL} (default) will lookup the theme's \code{strip.clip} setting.}
 
 \item{size}{A \code{character(1)} stating that the strip margins in different
 layers remain \code{"constant"} or are \code{"variable"}.}
@@ -29,11 +29,11 @@ variables is allowed when the higher-layer variables are separate. See
 details.}
 
 \item{text_x, text_y}{A \code{list()} with
-\code{\link[ggplot2:element]{element_text()}} elements. See the details
+\code{\link[ggplot2:element_text]{element_text()}} elements. See the details
 section in \code{\link[=strip_themed]{strip_themed()}}.}
 
 \item{background_x, background_y}{A \code{list()} with
-\code{\link[ggplot2:element]{element_rect()}} elements. See the details
+\code{\link[ggplot2:element_rect]{element_rect()}} elements. See the details
 section in \code{\link[=strip_themed]{strip_themed()}}.}
 
 \item{by_layer_x, by_layer_y}{A \code{logical(1)} that when \code{TRUE}, maps the
@@ -87,10 +87,10 @@ p + facet_nested_wrap(vars(cyl, drv))
 p + facet_wrap2(vars(cyl, drv), strip = strip_nested(bleed = TRUE))
 }
 \seealso{
-Other strips: 
-\code{\link{strip_split}()},
-\code{\link{strip_tag}()},
-\code{\link{strip_themed}()},
-\code{\link{strip_vanilla}()}
+Other strips:
+\code{\link[=strip_split]{strip_split()}},
+\code{\link[=strip_tag]{strip_tag()}},
+\code{\link[=strip_themed]{strip_themed()}},
+\code{\link[=strip_vanilla]{strip_vanilla()}}
 }
 \concept{strips}

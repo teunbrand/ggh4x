@@ -4,12 +4,12 @@
 \alias{strip_vanilla}
 \title{Default strips}
 \usage{
-strip_vanilla(clip = "inherit", size = "constant")
+strip_vanilla(clip = NULL, size = "constant")
 }
 \arguments{
 \item{clip}{A \code{character(1)} that controls whether text labels are clipped to
-the background boxes. Can be either \code{"inherit"} (default), \code{"on"} or
-\code{"off"}.}
+the background boxes. Can be either \code{"inherit"}, \code{"on"} or
+\code{"off"}. \code{NULL} (default) will lookup the theme's \code{strip.clip} setting.}
 
 \item{size}{A \code{character(1)} stating that the strip margins in different
 layers remain \code{"constant"} or are \code{"variable"}.}
@@ -45,10 +45,10 @@ p + facet_grid2(
 )
 }
 \seealso{
-Other strips: 
-\code{\link{strip_nested}()},
-\code{\link{strip_split}()},
-\code{\link{strip_tag}()},
-\code{\link{strip_themed}()}
+Other strips:
+\code{\link[=strip_nested]{strip_nested()}},
+\code{\link[=strip_split]{strip_split()}},
+\code{\link[=strip_tag]{strip_tag()}},
+\code{\link[=strip_themed]{strip_themed()}}
 }
 \concept{strips}

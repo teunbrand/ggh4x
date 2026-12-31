@@ -21,9 +21,11 @@ draw an edge at the top (t), left (l), bottom (b) or right (r)
 respectively. Including all or none of these letters will default to normal
 \code{element_rect()}.}
 
-\item{fill}{Fill colour.}
+\item{fill}{Fill colour. \code{fill_alpha()} can be used to set the transparency
+of the fill.}
 
-\item{colour, color}{Line/border colour. Color is an alias for colour.}
+\item{colour, color}{Line/border colour. Color is an alias for colour.
+\code{alpha()} can be used to set the transparency of the colour.}
 
 \item{linewidth}{Line/border size in mm.}
 

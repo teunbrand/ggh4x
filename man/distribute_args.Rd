@@ -28,8 +28,8 @@ These functions take a vector of arguments and pass on the
 \ifelse{html}{\out{i<sup>th</sup>}}{\eqn{i^{th}}} item of the vector to an
 \ifelse{html}{\out{i<sup>th</sup>}}{\eqn{i^{th}}} call of a function. The
 \code{elem_list_text} and \code{elem_list_rect} are convenience functions for
-constructing lists of \code{\link[ggplot2:element]{element_text()}} and
-\code{\link[ggplot2:element]{element_rect()}} theme elements.
+constructing lists of \code{\link[ggplot2:element_text]{element_text()}} and
+\code{\link[ggplot2:element_text]{element_rect()}} theme elements.
 }
 \details{
 \code{NA}s and \code{NULL}s will be silently dropped. If you want to pass on a
@@ -75,7 +75,7 @@ distribute_args(
 )
 }
 \seealso{
-The \code{\link[ggplot2:element]{element_text()}} and
-\code{\link[ggplot2:element]{element_rect()}} theme elements for a
+The \code{\link[ggplot2:element_text]{element_text()}} and
+\code{\link[ggplot2:element_text]{element_rect()}} theme elements for a
 description of their arguments.
 }
