@@ -71,10 +71,10 @@ p + facet_grid2(vars(year), vars(drv),
                 scales = "free", independent = "y", space = "free_x")
 ```
 
-Lastly, the `render_empty` argument can be used to *not* display empty panels in cases where the `rows` and `cols` describe an intersection that may be empty.
+Lastly, the `empty_panels` argument can be used to *not* display empty panels in cases where the `rows` and `cols` describe an intersection that may be empty.
 
 ```{r grid_render_empty}
-p + facet_grid2(vars(drv), vars(cyl), render_empty = FALSE)
+p + facet_grid2(vars(drv), vars(cyl), empty_panels = "hide")
 ```
 
 # Nested facets {#nested_facets}

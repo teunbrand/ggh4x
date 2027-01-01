@@ -31,23 +31,9 @@
 #'     \item{`"free"` or `TRUE`}{Both the widths and heights vary according to
 #'     scales.}
 #'   }
-#' @param axes A `character(1)` or `logical(1)` where axes should be drawn. One
-#'   of the following:
-#'   \describe{
-#'     \item{`"margins"` or `FALSE`}{Only draw axes at the outer margins
-#'       (default).}
-#'     \item{`"x"`}{Draw axes at the outer margins and all inner x-axes too.}
-#'     \item{`"y"`}{Draw axes at the outer margins and all inner y-axes too.}
-#'     \item{`"all"` or `TRUE`}{Draw the axes for every panel.}
-#'   }
-#' @param remove_labels A `character(1)` or `logical(1)` determining whether
-#'   axis text is displayed at inner panels. One of the following:
-#'   \describe{
-#'     \item{`"none"` or `FALSE`}{Display axis text at all axes (default).}
-#'     \item{`"x"`}{Display axis text at outer margins and all inner y-axes.}
-#'     \item{`"y"`}{Display axis text at outer margins and all inner x-axes.}
-#'     \item{`"all"` or `TRUE`}{Only display axis text at the outer margins.}
-#'   }
+#' @param remove_labels `r lifecycle::badge("deprecated")` in favour of
+#'   `axis.labels`.
+#'
 #' @param independent A `character(1)` or `logical(1)` determining whether
 #'   scales can vary within a row or column of panels, like they can be in
 #'   [ggplot2::facet_wrap]. The `scales` argument must be free for the same
@@ -60,8 +46,16 @@
 #'     \item{`"all"` or `TRUE`}{Both x- and y-scales are allowed to vary within
 #'     a column or row respectively.}
 #'   }
-#' @param render_empty A `logical(1)`: whether to draw panels without any data
-#'   (`TRUE`, default) or display these as blanks (`FALSE`).
+#' @param render_empty `r lifecycle::badge("deprecated")` in favour of
+#'   `empty_panels`.
+#'
+#' @param empty_panels A `character(1)` option determining how to handle empty
+#'   panels. Can be one of the following:
+#'   \describe{
+#'     \item{`"show"`}{Display empty panels, including panel background and grid lines.}
+#'     \item{`"hide"`}{Hide empty panels, leaving any bordering axes in place.}
+#'     \item{`"snap"`}{Hide empty panels, snapping axes to nearest panel.}
+#'   }
 #'
 #' @param strip A strip specification as one of the following:
 #'   * An object inheriting from `<Strip>`, such as an object created with
