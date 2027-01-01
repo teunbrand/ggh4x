@@ -30,6 +30,8 @@ test_that("facet_grid2 can have free and independent scales", {
   test <- p + facet_grid2(vs ~ am, scales = "free", independent = "all")
   ctrl <- p + facet_grid2(vs ~ am, scales = "free", independent = "none")
 
+  vdiffr::expect_doppelganger("independent axes", test)
+
   test <- ggplot_build(test)
   ctrl <- ggplot_build(ctrl)
 
