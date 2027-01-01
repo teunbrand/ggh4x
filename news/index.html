@@ -41,6 +41,8 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggh4x-development-version">ggh4x (development version)<a class="anchor" aria-label="anchor" href="#ggh4x-development-version"></a></h2>
 <ul><li>
+<code>facet_grid2(empty_panels)</code> replaces the now deprecated <code>facet_grid2(render_empty)</code>. In particular <code>empty_panels = "snap"</code> is a new option to move the axes along with disappearing panels (<a href="https://github.com/teunbrand/ggh4x/issues/205" class="external-link">#205</a>).</li>
+<li>
 <code><a href="../reference/facet_wrap2.html">facet_wrap2()</a></code>, <code><a href="../reference/facet_grid2.html">facet_grid2()</a></code> and their children are now more aligned with ggplot2 (<a href="https://github.com/teunbrand/ggh4x/issues/204" class="external-link">#204</a>).
 <ul><li>The <code>remove_labels</code> argument is reworked as <code>axis.labels</code>.</li>
 <li>The <code>axis</code> argument options are now the same.</li>

@@ -23,8 +23,9 @@ facet_grid2(
   switch = NULL,
   drop = TRUE,
   margins = FALSE,
-  render_empty = TRUE,
+  empty_panels = "show",
   strip = "vanilla",
+  render_empty = deprecated(),
   remove_labels = deprecated()
 )
 ```
@@ -93,24 +94,10 @@ facet_grid2(
 
 - axes:
 
-  A `character(1)` or `logical(1)` where axes should be drawn. One of
-  the following:
-
-  `"margins"` or `FALSE`
-
-  :   Only draw axes at the outer margins (default).
-
-  `"x"`
-
-  :   Draw axes at the outer margins and all inner x-axes too.
-
-  `"y"`
-
-  :   Draw axes at the outer margins and all inner y-axes too.
-
-  `"all"` or `TRUE`
-
-  :   Draw the axes for every panel.
+  Determines which axes will be drawn. When `"margins"` (default), axes
+  will be drawn at the exterior margins. `"all_x"` and `"all_y"` will
+  draw the respective axes at the interior panels too, whereas `"all"`
+  will draw all axes at all panels.
 
 - axis.labels:
 
@@ -197,10 +184,22 @@ facet_grid2(
   variables. If specified as a character vector, it is the names of
   variables for which margins are to be created.
 
-- render_empty:
+- empty_panels:
 
-  A `logical(1)`: whether to draw panels without any data (`TRUE`,
-  default) or display these as blanks (`FALSE`).
+  A `character(1)` option determining how to handle empty panels. Can be
+  one of the following:
+
+  `"show"`
+
+  :   Display empty panels, including panel background and grid lines.
+
+  `"hide"`
+
+  :   Hide empty panels, leaving any bordering axes in place.
+
+  `"snap"`
+
+  :   Hide empty panels, snapping axes to nearest panel.
 
 - strip:
 
@@ -217,26 +216,13 @@ facet_grid2(
   An object created by a call to a strip function, such as
   [`strip_vanilla`](https://teunbrand.github.io/ggh4x/reference/strip_vanilla.md).
 
+- render_empty:
+
+  **\[deprecated\]** in favour of `empty_panels`.
+
 - remove_labels:
 
-  A `character(1)` or `logical(1)` determining whether axis text is
-  displayed at inner panels. One of the following:
-
-  `"none"` or `FALSE`
-
-  :   Display axis text at all axes (default).
-
-  `"x"`
-
-  :   Display axis text at outer margins and all inner y-axes.
-
-  `"y"`
-
-  :   Display axis text at outer margins and all inner x-axes.
-
-  `"all"` or `TRUE`
-
-  :   Only display axis text at the outer margins.
+  **\[deprecated\]** in favour of `axis.labels`.
 
 ## Value
 

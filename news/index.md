@@ -2,6 +2,10 @@
 
 ## ggh4x (development version)
 
+- `facet_grid2(empty_panels)` replaces the now deprecated
+  `facet_grid2(render_empty)`. In particular `empty_panels = "snap"` is
+  a new option to move the axes along with disappearing panels
+  ([\#205](https://github.com/teunbrand/ggh4x/issues/205)).
 - [`facet_wrap2()`](https://teunbrand.github.io/ggh4x/reference/facet_wrap2.md),
   [`facet_grid2()`](https://teunbrand.github.io/ggh4x/reference/facet_grid2.md)
   and their children are now more aligned with ggplot2

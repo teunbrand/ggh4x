@@ -65,9 +65,10 @@ and column faceting variables and nests grouped facets.</p>
 <span>  nest_line <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_line</a></span><span class="op">(</span>inherit.blank <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  solo_line <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  resect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">0</span>, <span class="st">"mm"</span><span class="op">)</span>,</span>
-<span>  render_empty <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  empty_panels <span class="op">=</span> <span class="st">"show"</span>,</span>
 <span>  strip <span class="op">=</span> <span class="st">"nested"</span>,</span>
 <span>  bleed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  render_empty <span class="op">=</span> <span class="fu"><a href="deprecated.html">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  remove_labels <span class="op">=</span> <span class="fu"><a href="deprecated.html">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -131,22 +132,10 @@ scales.</p></dd>
 
 
 <dt id="arg-axes">axes<a class="anchor" aria-label="anchor" href="#arg-axes"></a></dt>
-<dd><p>A <code>character(1)</code> or <code>logical(1)</code> where axes should be drawn. One
-of the following:</p><dl><dt><code>"margins"</code> or <code>FALSE</code></dt>
-<dd><p>Only draw axes at the outer margins
-(default).</p></dd>
-
-<dt><code>"x"</code></dt>
-<dd><p>Draw axes at the outer margins and all inner x-axes too.</p></dd>
-
-<dt><code>"y"</code></dt>
-<dd><p>Draw axes at the outer margins and all inner y-axes too.</p></dd>
-
-<dt><code>"all"</code> or <code>TRUE</code></dt>
-<dd><p>Draw the axes for every panel.</p></dd>
-
-
-</dl></dd>
+<dd><p>Determines which axes will be drawn. When <code>"margins"</code>
+(default), axes will be drawn at the exterior margins. <code>"all_x"</code> and
+<code>"all_y"</code> will draw the respective axes at the interior panels too, whereas
+<code>"all"</code> will draw all axes at all panels.</p></dd>
 
 
 <dt id="arg-axis-labels">axis.labels<a class="anchor" aria-label="anchor" href="#arg-axis-labels"></a></dt>
@@ -248,9 +237,19 @@ when <code>nest_line</code> is drawn.</p></dd>
 nesting line should be shortened.</p></dd>
 
 
-<dt id="arg-render-empty">render_empty<a class="anchor" aria-label="anchor" href="#arg-render-empty"></a></dt>
-<dd><p>A <code>logical(1)</code>: whether to draw panels without any data
-(<code>TRUE</code>, default) or display these as blanks (<code>FALSE</code>).</p></dd>
+<dt id="arg-empty-panels">empty_panels<a class="anchor" aria-label="anchor" href="#arg-empty-panels"></a></dt>
+<dd><p>A <code>character(1)</code> option determining how to handle empty
+panels. Can be one of the following:</p><dl><dt><code>"show"</code></dt>
+<dd><p>Display empty panels, including panel background and grid lines.</p></dd>
+
+<dt><code>"hide"</code></dt>
+<dd><p>Hide empty panels, leaving any bordering axes in place.</p></dd>
+
+<dt><code>"snap"</code></dt>
+<dd><p>Hide empty panels, snapping axes to nearest panel.</p></dd>
+
+
+</dl></dd>
 
 
 <dt id="arg-strip">strip<a class="anchor" aria-label="anchor" href="#arg-strip"></a></dt>
@@ -263,22 +262,14 @@ nesting line should be shortened.</p></dd>
 moved to the <code><a href="strip_nested.html">strip_nested()</a></code> function.</p></dd>
 
 
+<dt id="arg-render-empty">render_empty<a class="anchor" aria-label="anchor" href="#arg-render-empty"></a></dt>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> in favour of
+<code>empty_panels</code>.</p></dd>
+
+
 <dt id="arg-remove-labels">remove_labels<a class="anchor" aria-label="anchor" href="#arg-remove-labels"></a></dt>
-<dd><p>A <code>character(1)</code> or <code>logical(1)</code> determining whether
-axis text is displayed at inner panels. One of the following:</p><dl><dt><code>"none"</code> or <code>FALSE</code></dt>
-<dd><p>Display axis text at all axes (default).</p></dd>
-
-<dt><code>"x"</code></dt>
-<dd><p>Display axis text at outer margins and all inner y-axes.</p></dd>
-
-<dt><code>"y"</code></dt>
-<dd><p>Display axis text at outer margins and all inner x-axes.</p></dd>
-
-<dt><code>"all"</code> or <code>TRUE</code></dt>
-<dd><p>Only display axis text at the outer margins.</p></dd>
-
-
-</dl></dd>
+<dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> in favour of
+<code>axis.labels</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

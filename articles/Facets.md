@@ -109,13 +109,13 @@ p + facet_grid2(vars(year), vars(drv),
 
 ![](Facets_files/figure-html/grid_independent_space-1.png)
 
-Lastly, the `render_empty` argument can be used to *not* display empty
+Lastly, the `empty_panels` argument can be used to *not* display empty
 panels in cases where the `rows` and `cols` describe an intersection
 that may be empty.
 
 ``` r
 
-p + facet_grid2(vars(drv), vars(cyl), render_empty = FALSE)
+p + facet_grid2(vars(drv), vars(cyl), empty_panels = "hide")
 ```
 
 ![](Facets_files/figure-html/grid_render_empty-1.png)
