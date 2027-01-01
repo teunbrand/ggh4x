@@ -384,6 +384,7 @@ Strip <- ggproto(
 
     pos_cols <- panels$layout[grepl("^panel-", panels$layout$name), ,
                               drop = FALSE]
+    pos_cols <- pos_cols[order(pos_cols$t, pos_cols$l), ]
 
     if (switch_x) {
       strip  <- strips$x$bottom$grobs
@@ -412,9 +413,9 @@ Strip <- ggproto(
       )
     }
 
-    # pos_rows <- panel_rows(panels)
     pos_rows <- panels$layout[grepl("^panel-", panels$layout$name), ,
                               drop = FALSE]
+    pos_rows <- pos_rows[order(pos_rows$t, pos_rows$l), ]
 
     if (switch_y) {
       strip  <- strips$y$left$grobs

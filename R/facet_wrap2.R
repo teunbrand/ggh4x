@@ -165,8 +165,8 @@ FacetWrap2 <- ggproto(
   draw_panels = function (self, panels, layout, x_scales, y_scales, ranges, coord,
                           data, theme, params) {
 
-    nrow <- params$dim[1] %||% max(layout$.TOP, layout$.BOTTOM, layout$ROW)
-    ncol <- params$dim[2] %||% max(layout$.LEFT, layout$.RIGHT, layout$COL)
+    nrow <- panel_nrow(params$dim, layout)
+    ncol <- panel_ncol(params$dim, layout)
     empty <- which(empty_cells(layout, nrow, ncol), arr.ind = TRUE)
 
     if (nrow(empty) > 0) {
@@ -201,8 +201,8 @@ FacetWrap2 <- ggproto(
     original$y <- lapply(original$y, `[`, i = y_order)
 
     # Setup matrices for axes
-    nrow <- params$dim[1] %||% max(layout$.TOP, layout$.BOTTOM, layout$ROW)
-    ncol <- params$dim[2] %||% max(layout$.LEFT, layout$.RIGHT, layout$COL)
+    nrow <- panel_nrow(params$dim, layout)
+    ncol <- panel_ncol(params$dim, layout)
     index <- convertInd(layout$ROW, layout$COL, nrow)
     empty <- matrix(zero, nrow, ncol)
     top <- bottom <- left <- right <- empty
@@ -312,8 +312,8 @@ FacetWrap2 <- ggproto(
     aspect <- abs(aspect_ratio %||% 1)
 
     # The `trim_blank` trick is to literally grab the dimensions from the params
-    nrow <- params$dim[1] %||% max(layout$.TOP, layout$.BOTTOM, layout$ROW)
-    ncol <- params$dim[2] %||% max(layout$.LEFT, layout$.RIGHT, layout$COL)
+    nrow <- panel_nrow(params$dim, layout)
+    ncol <- panel_ncol(params$dim, layout)
 
     widths <- unit(rep(1, ncol), "null")
     heights <- unit(rep(aspect, nrow), "null")
@@ -404,5 +404,19 @@ empty_cells <- function(layout, nrow, ncol) {
 replace_null <- function(x, replacement) {
   x[vapply(x, is.null, logical(1))] <- replacement
   x
+}
+
+panel_nrow <- function(dim, layout) {
+  if (!is.null(dim[1]) && !is.na(dim[1])) {
+    return(dim[1])
+  }
+  max(layout$.TOP, layout$.BOTTOM, layout$ROW)
+}
+
+panel_ncol <- function(dim, layout) {
+  if (!is.null(dim[2]) && !is.na(dim[2])) {
+    return(dim[2])
+  }
+  max(layout$.LEFT, layout$.RIGHT, layout$COL)
 }
 
