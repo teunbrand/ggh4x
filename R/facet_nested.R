@@ -74,9 +74,10 @@ facet_nested <- function(
   nest_line = element_line(inherit.blank = TRUE),
   solo_line = FALSE,
   resect = unit(0, "mm"),
-  render_empty = TRUE,
+  empty_panels = "show",
   strip = "nested",
   bleed = NULL,
+  render_empty = deprecated(),
   remove_labels = deprecated()
 ) {
   strip <- resolve_strip(strip)
@@ -116,7 +117,7 @@ facet_nested <- function(
     indy = independent,
     shrink = shrink, labeller = labeller, as.table = as.table, switch = switch,
     drop = drop, margins = margins, render_empty = render_empty, strip = strip,
-    params = params,
+    params = params, empty_panels = empty_panels,
     rmlab = remove_labels,
     super = FacetNested
   )

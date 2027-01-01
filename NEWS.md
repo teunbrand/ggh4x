@@ -1,5 +1,8 @@
 # ggh4x (development version)
 
+* `facet_grid2(empty_panels)` replaces the now deprecated 
+  `facet_grid2(render_empty)`. In particular `empty_panels = "snap"` is a new
+  option to move the axes along with disappearing panels (#205).
 * `facet_wrap2()`, `facet_grid2()` and their children are now more aligned 
   with ggplot2 (#204).
     * The `remove_labels` argument is reworked as `axis.labels`.

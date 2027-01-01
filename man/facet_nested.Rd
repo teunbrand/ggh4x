@@ -21,9 +21,10 @@ facet_nested(
   nest_line = element_line(inherit.blank = TRUE),
   solo_line = FALSE,
   resect = unit(0, "mm"),
-  render_empty = TRUE,
+  empty_panels = "show",
   strip = "nested",
   bleed = NULL,
+  render_empty = deprecated(),
   remove_labels = deprecated()
 )
 }
@@ -63,15 +64,10 @@ dimension as the \code{space} argument to have an effect.One of the following:
 scales.}
 }}
 
-\item{axes}{A \code{character(1)} or \code{logical(1)} where axes should be drawn. One
-of the following:
-\describe{
-\item{\code{"margins"} or \code{FALSE}}{Only draw axes at the outer margins
-(default).}
-\item{\code{"x"}}{Draw axes at the outer margins and all inner x-axes too.}
-\item{\code{"y"}}{Draw axes at the outer margins and all inner y-axes too.}
-\item{\code{"all"} or \code{TRUE}}{Draw the axes for every panel.}
-}}
+\item{axes}{Determines which axes will be drawn. When \code{"margins"}
+(default), axes will be drawn at the exterior margins. \code{"all_x"} and
+\code{"all_y"} will draw the respective axes at the interior panels too, whereas
+\code{"all"} will draw all axes at all panels.}
 
 \item{axis.labels}{Determines whether to draw labels for interior axes when
 the \code{axes} argument is not \code{"margins"}. When \code{"all"} (default), all
@@ -143,8 +139,13 @@ when \code{nest_line} is drawn.}
 \item{resect}{a \code{unit} vector of length 1, indicating how much the
 nesting line should be shortened.}
 
-\item{render_empty}{A \code{logical(1)}: whether to draw panels without any data
-(\code{TRUE}, default) or display these as blanks (\code{FALSE}).}
+\item{empty_panels}{A \code{character(1)} option determining how to handle empty
+panels. Can be one of the following:
+\describe{
+\item{\code{"show"}}{Display empty panels, including panel background and grid lines.}
+\item{\code{"hide"}}{Hide empty panels, leaving any bordering axes in place.}
+\item{\code{"snap"}}{Hide empty panels, snapping axes to nearest panel.}
+}}
 
 \item{strip}{An object created by a call to a strip function, such as
 \code{\link[=strip_nested]{strip_nested()}}.}
@@ -152,14 +153,11 @@ nesting line should be shortened.}
 \item{bleed}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} the \code{bleed} argument has
 moved to the \code{strip_nested()} function.}
 
-\item{remove_labels}{A \code{character(1)} or \code{logical(1)} determining whether
-axis text is displayed at inner panels. One of the following:
-\describe{
-\item{\code{"none"} or \code{FALSE}}{Display axis text at all axes (default).}
-\item{\code{"x"}}{Display axis text at outer margins and all inner y-axes.}
-\item{\code{"y"}}{Display axis text at outer margins and all inner x-axes.}
-\item{\code{"all"} or \code{TRUE}}{Only display axis text at the outer margins.}
-}}
+\item{render_empty}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} in favour of
+\code{empty_panels}.}
+
+\item{remove_labels}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} in favour of
+\code{axis.labels}.}
 }
 \value{
 A \emph{FacetNested} ggproto object that can be added to a plot.

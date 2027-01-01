@@ -66,10 +66,10 @@ test_that("facet_grid2 respects aspect ratio", {
   expect_true(case_asp$respect)
 })
 
-test_that("facet_grid2 can use `render_empty` to omit panels", {
+test_that("facet_grid2 can use `empty_panels` to omit panels", {
 
-  case_null <- p + facet_grid2(vars(cyl), vars(gear), render_empty = TRUE)
-  case_test <- p + facet_grid2(vars(cyl), vars(gear), render_empty = FALSE)
+  case_null <- p + facet_grid2(vars(cyl), vars(gear), empty_panels = "show")
+  case_test <- p + facet_grid2(vars(cyl), vars(gear), empty_panels = "hide")
 
   case_null <- ggplotGrob(case_null)
   case_test <- ggplotGrob(case_test)
@@ -104,6 +104,23 @@ test_that("facet_grid2 warns about inappropriate arguments", {
     facet_grid2(vs ~ am, independent = "y", scales = "free_y",
                 axis.labels = "all_x")
   )
+})
+
+test_that("snapping axes work", {
+  df <- data.frame(
+    x = 2, y = 2,
+    xvar = c("A", "B", "B", "C", "C"),
+    yvar = c("1", "1", "2", "2", "3")
+  )
+
+  p <- ggplot(df, aes(x = x, y = y)) +
+    geom_point() +
+    facet_grid2(xvar ~ yvar, empty_panels = "snap") +
+    scale_x_continuous(limits = c(0, 4)) +
+    scale_y_continuous(limits = c(0, 4)) +
+    guides(x.sec = "axis", y.sec = "axis")
+
+  vdiffr::expect_doppelganger("snapping axes", p)
 })
 
 test_that("large facet combinations retain row-major panel order", {
