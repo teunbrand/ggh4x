@@ -38,10 +38,10 @@ p <- ggplot(mpg, aes(displ, hwy, colour = as.factor(cyl))) + geom_point() +
 p + facet_wrap2(vars(class))
 ```
 
-The difference is even when `scales = "fixed"` (the default), you can draw the axes at (some or all) inner facets with the `axes` argument. Moreover, you can choose to omit the axis labels but keep the axis ticks of the inner facets by setting the `remove_labels` argument.
+The difference is even when `scales = "fixed"` (the default), you can draw the axes at (some or all) inner facets with the `axes` argument. Moreover, you can choose to omit the axis labels but keep the axis ticks of the inner facets by setting the `axis.labels` argument.
 
 ```{r wrap_axes}
-p + facet_wrap2(vars(class), axes = "all", remove_labels = "x")
+p + facet_wrap2(vars(class), axes = "all", axis.labels = "all_y")
 ```
 
 Another nicety is that you can force an exact number of rows and columns.
@@ -55,7 +55,7 @@ p + facet_wrap2(vars(class), nrow = 4, ncol = 4, trim_blank = FALSE)
 Likewise, `facet_grid2()` is based on `ggplot2::facet_grid()` and by default behaves identically, but also supports the extended options for axes that `facet_wrap2()` has.
 
 ```{r grid_axes}
-p + facet_grid2(vars(year), vars(drv), axes = "all", remove_labels = "y")
+p + facet_grid2(vars(year), vars(drv), axes = "all", axis.labels = "all_x")
 ```
 
 In addition, `facet_grid2()` also supports what the package calls 'independent' scales. This relieves the constraint that `ggplot2::facet_grid()` has that a scale can only be free between rows and columns of the layout, and instead allows scales to be free within rows and columns of the layout. This keeps the grid layout but preserves the flexibility of scales in wrapped facets. Notice that in the plot below, the x-axes are independent for each panel.
@@ -129,7 +129,7 @@ A similar variant exists for wrapping in facets. It can span the strips for ever
 p + 
   facet_nested_wrap(
     vars(cyl, drv), dir = "v", strip.position = "left",
-    axes = "all", remove_labels = "x"
+    axes = "all", axis.labels = "all_y"
   ) +
   theme(strip.placement = "outside")
 ```
