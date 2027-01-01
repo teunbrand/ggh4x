@@ -2,6 +2,25 @@
 
 ## ggh4x (development version)
 
+- [`facet_wrap2()`](https://teunbrand.github.io/ggh4x/reference/facet_wrap2.md),
+  [`facet_grid2()`](https://teunbrand.github.io/ggh4x/reference/facet_grid2.md)
+  and their children are now more aligned with ggplot2
+  ([\#204](https://github.com/teunbrand/ggh4x/issues/204)).
+  - The `remove_labels` argument is reworked as `axis.labels`.
+  - The `axis` argument options are now the same.
+  - Wrap layouts now get invisible panels, which allows patchwork to
+    better align `trim_blank = FALSE` plots (patchwork#442,
+    [\#202](https://github.com/teunbrand/ggh4x/issues/202)).
+  - The `dir` argument logic is delegated to ggplot2’s innards.
+  - The `facet_wrap2(space)` argument is ported.
+- [`facet_manual()`](https://teunbrand.github.io/ggh4x/reference/facet_manual.md)
+  and
+  [`facet_nested()`](https://teunbrand.github.io/ggh4x/reference/facet_nested.md)
+  now treat `layer(layout)` settings similar to
+  [`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
+  and
+  [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
+  respectively.
 - [`facet_manual()`](https://teunbrand.github.io/ggh4x/reference/facet_manual.md)
   now works when the theme leaves `strip.placement` unset, as in
   [`theme_void()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)

@@ -11,8 +11,9 @@ facet_nested_wrap(
   nrow = NULL,
   ncol = NULL,
   scales = "fixed",
+  space = "fixed",
   axes = "margins",
-  remove_labels = "none",
+  axis.labels = "all",
   shrink = TRUE,
   labeller = "label_value",
   as.table = TRUE,
@@ -24,7 +25,8 @@ facet_nested_wrap(
   resect = unit(0, "mm"),
   trim_blank = TRUE,
   strip = "nested",
-  bleed = NULL
+  bleed = NULL,
+  remove_labels = deprecated()
 )
 ```
 
@@ -66,6 +68,15 @@ facet_nested_wrap(
 
   :   Both scales can vary
 
+- space:
+
+  If `"fixed"` (default), all panels have the same size and the number
+  of rows and columns in the layout can be arbitrary. If `"free_x"`,
+  panels have widths proportional to the length of the x-scale, but the
+  layout is constrained to one row. If `"free_y"`, panels have heights
+  proportional to the length of the y-scale, but the layout is
+  constrained to one column.
+
 - axes:
 
   A `character(1)` or `logical(1)` where axes should be drawn. One of
@@ -87,26 +98,14 @@ facet_nested_wrap(
 
   :   Draw the axes for every panel.
 
-- remove_labels:
+- axis.labels:
 
-  A `character(1)` or `logical(1)` determining whether axis text is
-  displayed at inner panels. One of the following:
-
-  `"none"` or `FALSE`
-
-  :   Display axis text at all axes (default).
-
-  `"x"`
-
-  :   Display axis text at outer margins and all inner y-axes.
-
-  `"y"`
-
-  :   Display axis text at outer margins and all inner x-axes.
-
-  `"all"` or `TRUE`
-
-  :   Only display axis text at the outer margins.
+  Determines whether to draw labels for interior axes when the scale is
+  fixed and the `axis` argument is not `"margins"`. When `"all"`
+  (default), all interior axes get labels. When `"margins"`, only the
+  exterior axes get labels, and the interior axes get none. When
+  `"all_x"` or `"all_y"`, only draws the labels at the interior axes in
+  the x- or y-direction respectively.
 
 - shrink:
 
@@ -202,6 +201,27 @@ facet_nested_wrap(
   **\[deprecated\]** the `bleed` argument has moved to the
   [`strip_nested()`](https://teunbrand.github.io/ggh4x/reference/strip_nested.md)
   function.
+
+- remove_labels:
+
+  A `character(1)` or `logical(1)` determining whether axis text is
+  displayed at inner panels. One of the following:
+
+  `"none"` or `FALSE`
+
+  :   Display axis text at all axes (default).
+
+  `"x"`
+
+  :   Display axis text at outer margins and all inner y-axes.
+
+  `"y"`
+
+  :   Display axis text at outer margins and all inner x-axes.
+
+  `"all"` or `TRUE`
+
+  :   Only display axis text at the outer margins.
 
 ## Value
 

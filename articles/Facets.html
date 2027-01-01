@@ -99,9 +99,9 @@ exactly what <code><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.h
 default), you can draw the axes at (some or all) inner facets with the
 <code>axes</code> argument. Moreover, you can choose to omit the axis
 labels but keep the axis ticks of the inner facets by setting the
-<code>remove_labels</code> argument.</p>
+<code>axis.labels</code> argument.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/facet_wrap2.html">facet_wrap2</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/vars.html" class="external-link">vars</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span>, axes <span class="op">=</span> <span class="st">"all"</span>, remove_labels <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/facet_wrap2.html">facet_wrap2</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/vars.html" class="external-link">vars</a></span><span class="op">(</span><span class="va">class</span><span class="op">)</span>, axes <span class="op">=</span> <span class="st">"all"</span>, axis.labels <span class="op">=</span> <span class="st">"all_y"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Facets_files/figure-html/wrap_axes-1.png" class="r-plt" alt="" width="480"></p>
 <p>Another nicety is that you can force an exact number of rows and
 columns.</p>
@@ -117,7 +117,7 @@ columns.</p>
 but also supports the extended options for axes that
 <code><a href="../reference/facet_wrap2.html">facet_wrap2()</a></code> has.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/facet_grid2.html">facet_grid2</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/vars.html" class="external-link">vars</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/vars.html" class="external-link">vars</a></span><span class="op">(</span><span class="va">drv</span><span class="op">)</span>, axes <span class="op">=</span> <span class="st">"all"</span>, remove_labels <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/facet_grid2.html">facet_grid2</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/vars.html" class="external-link">vars</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/vars.html" class="external-link">vars</a></span><span class="op">(</span><span class="va">drv</span><span class="op">)</span>, axes <span class="op">=</span> <span class="st">"all"</span>, axis.labels <span class="op">=</span> <span class="st">"all_x"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Facets_files/figure-html/grid_axes-1.png" class="r-plt" alt="" width="480"></p>
 <p>In addition, <code><a href="../reference/facet_grid2.html">facet_grid2()</a></code> also supports what the
 package calls ‘independent’ scales. This relieves the constraint that
@@ -219,7 +219,7 @@ nifty tricks for duplicating the axes or just the axis ticks.</p>
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span> </span>
 <span>  <span class="fu"><a href="../reference/facet_nested_wrap.html">facet_nested_wrap</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/vars.html" class="external-link">vars</a></span><span class="op">(</span><span class="va">cyl</span>, <span class="va">drv</span><span class="op">)</span>, dir <span class="op">=</span> <span class="st">"v"</span>, strip.position <span class="op">=</span> <span class="st">"left"</span>,</span>
-<span>    axes <span class="op">=</span> <span class="st">"all"</span>, remove_labels <span class="op">=</span> <span class="st">"x"</span></span>
+<span>    axes <span class="op">=</span> <span class="st">"all"</span>, axis.labels <span class="op">=</span> <span class="st">"all_y"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>strip.placement <span class="op">=</span> <span class="st">"outside"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="Facets_files/figure-html/nested_wrap-1.png" class="r-plt" alt="" width="480"></p>

@@ -8,7 +8,7 @@ size and are located outside the panels.
 
 ``` r
 strip_tag(
-  clip = "inherit",
+  clip = NULL,
   order = c("x", "y"),
   just = c(0, 1),
   text_x = NULL,

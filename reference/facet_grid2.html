@@ -57,7 +57,7 @@ panels, and position scales can be independent.</p>
 <span>  scales <span class="op">=</span> <span class="st">"fixed"</span>,</span>
 <span>  space <span class="op">=</span> <span class="st">"fixed"</span>,</span>
 <span>  axes <span class="op">=</span> <span class="st">"margins"</span>,</span>
-<span>  remove_labels <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  axis.labels <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  independent <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  shrink <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  labeller <span class="op">=</span> <span class="st">"label_value"</span>,</span>
@@ -66,7 +66,8 @@ panels, and position scales can be independent.</p>
 <span>  drop <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  margins <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  render_empty <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  strip <span class="op">=</span> <span class="st">"vanilla"</span></span>
+<span>  strip <span class="op">=</span> <span class="st">"vanilla"</span>,</span>
+<span>  remove_labels <span class="op">=</span> <span class="fu"><a href="deprecated.html">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -147,22 +148,13 @@ of the following:</p><dl><dt><code>"margins"</code> or <code>FALSE</code></dt>
 </dl></dd>
 
 
-<dt id="arg-remove-labels">remove_labels<a class="anchor" aria-label="anchor" href="#arg-remove-labels"></a></dt>
-<dd><p>A <code>character(1)</code> or <code>logical(1)</code> determining whether
-axis text is displayed at inner panels. One of the following:</p><dl><dt><code>"none"</code> or <code>FALSE</code></dt>
-<dd><p>Display axis text at all axes (default).</p></dd>
-
-<dt><code>"x"</code></dt>
-<dd><p>Display axis text at outer margins and all inner y-axes.</p></dd>
-
-<dt><code>"y"</code></dt>
-<dd><p>Display axis text at outer margins and all inner x-axes.</p></dd>
-
-<dt><code>"all"</code> or <code>TRUE</code></dt>
-<dd><p>Only display axis text at the outer margins.</p></dd>
-
-
-</dl></dd>
+<dt id="arg-axis-labels">axis.labels<a class="anchor" aria-label="anchor" href="#arg-axis-labels"></a></dt>
+<dd><p>Determines whether to draw labels for interior axes when
+the <code>axes</code> argument is not <code>"margins"</code>. When <code>"all"</code> (default), all
+interior axes get labels. When <code>"margins"</code>, only the exterior axes get
+labels and the interior axes get none. When <code>"all_x"</code> or <code>"all_y"</code>, only
+draws the labels at the interior axes in the x- or y-direction
+respectively.</p></dd>
 
 
 <dt id="arg-independent">independent<a class="anchor" aria-label="anchor" href="#arg-independent"></a></dt>
@@ -250,6 +242,24 @@ i.e. <code>"vanilla"</code>.</p></li>
 </ul><p>An object created by a call to a strip function, such as
 <code><a href="strip_vanilla.html">strip_vanilla</a></code>.</p></dd>
 
+
+<dt id="arg-remove-labels">remove_labels<a class="anchor" aria-label="anchor" href="#arg-remove-labels"></a></dt>
+<dd><p>A <code>character(1)</code> or <code>logical(1)</code> determining whether
+axis text is displayed at inner panels. One of the following:</p><dl><dt><code>"none"</code> or <code>FALSE</code></dt>
+<dd><p>Display axis text at all axes (default).</p></dd>
+
+<dt><code>"x"</code></dt>
+<dd><p>Display axis text at outer margins and all inner y-axes.</p></dd>
+
+<dt><code>"y"</code></dt>
+<dd><p>Display axis text at outer margins and all inner x-axes.</p></dd>
+
+<dt><code>"all"</code> or <code>TRUE</code></dt>
+<dd><p>Only display axis text at the outer margins.</p></dd>
+
+
+</dl></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -281,10 +291,15 @@ an independent scale and have the panel size be proportional to that scale.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Repeat only y-axes</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu">facet_grid2</span><span class="op">(</span><span class="va">cyl</span> <span class="op">~</span>  <span class="va">drv</span>, axes <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The `"x"` and `"y"` option for the `axes` argument was deprecated in ggh4x</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> 0.4.0.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Please use `"all_x"` or `"all_y"` instead.</span>
 <span class="r-plt img"><img src="facet_grid2-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Repeat axes without x-labels</span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">+</span> <span class="fu">facet_grid2</span><span class="op">(</span><span class="va">cyl</span> <span class="op">~</span> <span class="va">drv</span>, axes <span class="op">=</span> <span class="st">"all"</span>, remove_labels <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The `remove_labels` argument was deprecated in ggh4x 0.4.0.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Please use `axis.labels` instead.</span>
 <span class="r-plt img"><img src="facet_grid2-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Grid facets with independent axes for every panel</span></span></span>

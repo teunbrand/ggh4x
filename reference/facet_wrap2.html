@@ -53,8 +53,9 @@ extra options on axis drawing when scales are fixed.</p>
 <span>  nrow <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  scales <span class="op">=</span> <span class="st">"fixed"</span>,</span>
+<span>  space <span class="op">=</span> <span class="st">"fixed"</span>,</span>
 <span>  axes <span class="op">=</span> <span class="st">"margins"</span>,</span>
-<span>  remove_labels <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  axis.labels <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  shrink <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  labeller <span class="op">=</span> <span class="st">"label_value"</span>,</span>
 <span>  as.table <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -62,7 +63,8 @@ extra options on axis drawing when scales are fixed.</p>
 <span>  dir <span class="op">=</span> <span class="st">"h"</span>,</span>
 <span>  strip.position <span class="op">=</span> <span class="st">"top"</span>,</span>
 <span>  trim_blank <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  strip <span class="op">=</span> <span class="st">"vanilla"</span></span>
+<span>  strip <span class="op">=</span> <span class="st">"vanilla"</span>,</span>
+<span>  remove_labels <span class="op">=</span> <span class="fu"><a href="deprecated.html">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -102,6 +104,15 @@ across facets or allowed to vary. One of the following:</p><dl><dt><code>"fixed"
 </dl></dd>
 
 
+<dt id="arg-space">space<a class="anchor" aria-label="anchor" href="#arg-space"></a></dt>
+<dd><p>If <code>"fixed"</code> (default), all panels have the same size and
+the number of rows and columns in the layout can be arbitrary. If
+<code>"free_x"</code>, panels have widths proportional to the length of the x-scale,
+but the layout is constrained to one row. If <code>"free_y"</code>, panels have
+heights proportional to the length of the y-scale, but the layout is
+constrained to one column.</p></dd>
+
+
 <dt id="arg-axes">axes<a class="anchor" aria-label="anchor" href="#arg-axes"></a></dt>
 <dd><p>A <code>character(1)</code> or <code>logical(1)</code> where axes should be drawn. One
 of the following:</p><dl><dt><code>"margins"</code> or <code>FALSE</code></dt>
@@ -121,22 +132,13 @@ of the following:</p><dl><dt><code>"margins"</code> or <code>FALSE</code></dt>
 </dl></dd>
 
 
-<dt id="arg-remove-labels">remove_labels<a class="anchor" aria-label="anchor" href="#arg-remove-labels"></a></dt>
-<dd><p>A <code>character(1)</code> or <code>logical(1)</code> determining whether
-axis text is displayed at inner panels. One of the following:</p><dl><dt><code>"none"</code> or <code>FALSE</code></dt>
-<dd><p>Display axis text at all axes (default).</p></dd>
-
-<dt><code>"x"</code></dt>
-<dd><p>Display axis text at outer margins and all inner y-axes.</p></dd>
-
-<dt><code>"y"</code></dt>
-<dd><p>Display axis text at outer margins and all inner x-axes.</p></dd>
-
-<dt><code>"all"</code> or <code>TRUE</code></dt>
-<dd><p>Only display axis text at the outer margins.</p></dd>
-
-
-</dl></dd>
+<dt id="arg-axis-labels">axis.labels<a class="anchor" aria-label="anchor" href="#arg-axis-labels"></a></dt>
+<dd><p>Determines whether to draw labels for interior axes when
+the scale is fixed and the <code>axis</code> argument is not <code>"margins"</code>. When
+<code>"all"</code> (default), all interior axes get labels. When <code>"margins"</code>, only
+the exterior axes get labels, and the interior axes get none. When
+<code>"all_x"</code> or <code>"all_y"</code>, only draws the labels at the interior axes in the
+x- or y-direction respectively.</p></dd>
 
 
 <dt id="arg-shrink">shrink<a class="anchor" aria-label="anchor" href="#arg-shrink"></a></dt>
@@ -203,6 +205,24 @@ fit all panels.</p></dd>
 <li><p>A string giving such function without the <code>strip_</code>-prefix,
 i.e. <code>"vanilla"</code>.</p></li>
 </ul></dd>
+
+
+<dt id="arg-remove-labels">remove_labels<a class="anchor" aria-label="anchor" href="#arg-remove-labels"></a></dt>
+<dd><p>A <code>character(1)</code> or <code>logical(1)</code> determining whether
+axis text is displayed at inner panels. One of the following:</p><dl><dt><code>"none"</code> or <code>FALSE</code></dt>
+<dd><p>Display axis text at all axes (default).</p></dd>
+
+<dt><code>"x"</code></dt>
+<dd><p>Display axis text at outer margins and all inner y-axes.</p></dd>
+
+<dt><code>"y"</code></dt>
+<dd><p>Display axis text at outer margins and all inner x-axes.</p></dd>
+
+<dt><code>"all"</code> or <code>TRUE</code></dt>
+<dd><p>Only display axis text at the outer margins.</p></dd>
+
+
+</dl></dd>
 
 </dl></div>
     <div class="section level2">

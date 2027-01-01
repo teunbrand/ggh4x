@@ -54,7 +54,7 @@ and column faceting variables and nests grouped facets.</p>
 <span>  scales <span class="op">=</span> <span class="st">"fixed"</span>,</span>
 <span>  space <span class="op">=</span> <span class="st">"fixed"</span>,</span>
 <span>  axes <span class="op">=</span> <span class="st">"margins"</span>,</span>
-<span>  remove_labels <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  axis.labels <span class="op">=</span> <span class="st">"all"</span>,</span>
 <span>  independent <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  shrink <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  labeller <span class="op">=</span> <span class="st">"label_value"</span>,</span>
@@ -67,7 +67,8 @@ and column faceting variables and nests grouped facets.</p>
 <span>  resect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">0</span>, <span class="st">"mm"</span><span class="op">)</span>,</span>
 <span>  render_empty <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  strip <span class="op">=</span> <span class="st">"nested"</span>,</span>
-<span>  bleed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  bleed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  remove_labels <span class="op">=</span> <span class="fu"><a href="deprecated.html">deprecated</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -148,22 +149,13 @@ of the following:</p><dl><dt><code>"margins"</code> or <code>FALSE</code></dt>
 </dl></dd>
 
 
-<dt id="arg-remove-labels">remove_labels<a class="anchor" aria-label="anchor" href="#arg-remove-labels"></a></dt>
-<dd><p>A <code>character(1)</code> or <code>logical(1)</code> determining whether
-axis text is displayed at inner panels. One of the following:</p><dl><dt><code>"none"</code> or <code>FALSE</code></dt>
-<dd><p>Display axis text at all axes (default).</p></dd>
-
-<dt><code>"x"</code></dt>
-<dd><p>Display axis text at outer margins and all inner y-axes.</p></dd>
-
-<dt><code>"y"</code></dt>
-<dd><p>Display axis text at outer margins and all inner x-axes.</p></dd>
-
-<dt><code>"all"</code> or <code>TRUE</code></dt>
-<dd><p>Only display axis text at the outer margins.</p></dd>
-
-
-</dl></dd>
+<dt id="arg-axis-labels">axis.labels<a class="anchor" aria-label="anchor" href="#arg-axis-labels"></a></dt>
+<dd><p>Determines whether to draw labels for interior axes when
+the <code>axes</code> argument is not <code>"margins"</code>. When <code>"all"</code> (default), all
+interior axes get labels. When <code>"margins"</code>, only the exterior axes get
+labels and the interior axes get none. When <code>"all_x"</code> or <code>"all_y"</code>, only
+draws the labels at the interior axes in the x- or y-direction
+respectively.</p></dd>
 
 
 <dt id="arg-independent">independent<a class="anchor" aria-label="anchor" href="#arg-independent"></a></dt>
@@ -269,6 +261,24 @@ nesting line should be shortened.</p></dd>
 <dt id="arg-bleed">bleed<a class="anchor" aria-label="anchor" href="#arg-bleed"></a></dt>
 <dd><p><a href="https://lifecycle.r-lib.org/articles/stages.html#deprecated" class="external-link"><img src="figures/lifecycle-deprecated.svg" alt="[Deprecated]"></a> the <code>bleed</code> argument has
 moved to the <code><a href="strip_nested.html">strip_nested()</a></code> function.</p></dd>
+
+
+<dt id="arg-remove-labels">remove_labels<a class="anchor" aria-label="anchor" href="#arg-remove-labels"></a></dt>
+<dd><p>A <code>character(1)</code> or <code>logical(1)</code> determining whether
+axis text is displayed at inner panels. One of the following:</p><dl><dt><code>"none"</code> or <code>FALSE</code></dt>
+<dd><p>Display axis text at all axes (default).</p></dd>
+
+<dt><code>"x"</code></dt>
+<dd><p>Display axis text at outer margins and all inner y-axes.</p></dd>
+
+<dt><code>"y"</code></dt>
+<dd><p>Display axis text at outer margins and all inner x-axes.</p></dd>
+
+<dt><code>"all"</code> or <code>TRUE</code></dt>
+<dd><p>Only display axis text at the outer margins.</p></dd>
+
+
+</dl></dd>
 
 </dl></div>
     <div class="section level2">

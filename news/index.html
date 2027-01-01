@@ -41,6 +41,16 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggh4x-development-version">ggh4x (development version)<a class="anchor" aria-label="anchor" href="#ggh4x-development-version"></a></h2>
 <ul><li>
+<code><a href="../reference/facet_wrap2.html">facet_wrap2()</a></code>, <code><a href="../reference/facet_grid2.html">facet_grid2()</a></code> and their children are now more aligned with ggplot2 (<a href="https://github.com/teunbrand/ggh4x/issues/204" class="external-link">#204</a>).
+<ul><li>The <code>remove_labels</code> argument is reworked as <code>axis.labels</code>.</li>
+<li>The <code>axis</code> argument options are now the same.</li>
+<li>Wrap layouts now get invisible panels, which allows patchwork to better align <code>trim_blank = FALSE</code> plots (patchwork#442, <a href="https://github.com/teunbrand/ggh4x/issues/202" class="external-link">#202</a>).</li>
+<li>The <code>dir</code> argument logic is delegated to ggplot2’s innards.</li>
+<li>The <code>facet_wrap2(space)</code> argument is ported.</li>
+</ul></li>
+<li>
+<code><a href="../reference/facet_manual.html">facet_manual()</a></code> and <code><a href="../reference/facet_nested.html">facet_nested()</a></code> now treat <code>layer(layout)</code> settings similar to <code><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid()</a></code> respectively.</li>
+<li>
 <code><a href="../reference/facet_manual.html">facet_manual()</a></code> now works when the theme leaves <code>strip.placement</code> unset, as in <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void()</a></code> (<a href="https://github.com/teunbrand/ggh4x/issues/217" class="external-link">#217</a>).</li>
 <li>Incorporated <code><a href="https://ggplot2.tidyverse.org/reference/aes_eval.html" class="external-link">from_theme()</a></code> in many default aesthetics, allow the new layer defaults to be controlled from the theme (<a href="https://github.com/teunbrand/ggh4x/issues/210" class="external-link">#210</a>)</li>
 <li>Most strips now have <code>clip = NULL</code> defaults that inherit from the theme (<a href="https://github.com/teunbrand/ggh4x/issues/212" class="external-link">#212</a>).</li>

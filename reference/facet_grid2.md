@@ -15,7 +15,7 @@ facet_grid2(
   scales = "fixed",
   space = "fixed",
   axes = "margins",
-  remove_labels = "none",
+  axis.labels = "all",
   independent = "none",
   shrink = TRUE,
   labeller = "label_value",
@@ -24,7 +24,8 @@ facet_grid2(
   drop = TRUE,
   margins = FALSE,
   render_empty = TRUE,
-  strip = "vanilla"
+  strip = "vanilla",
+  remove_labels = deprecated()
 )
 ```
 
@@ -111,26 +112,13 @@ facet_grid2(
 
   :   Draw the axes for every panel.
 
-- remove_labels:
+- axis.labels:
 
-  A `character(1)` or `logical(1)` determining whether axis text is
-  displayed at inner panels. One of the following:
-
-  `"none"` or `FALSE`
-
-  :   Display axis text at all axes (default).
-
-  `"x"`
-
-  :   Display axis text at outer margins and all inner y-axes.
-
-  `"y"`
-
-  :   Display axis text at outer margins and all inner x-axes.
-
-  `"all"` or `TRUE`
-
-  :   Only display axis text at the outer margins.
+  Determines whether to draw labels for interior axes when the `axes`
+  argument is not `"margins"`. When `"all"` (default), all interior axes
+  get labels. When `"margins"`, only the exterior axes get labels and
+  the interior axes get none. When `"all_x"` or `"all_y"`, only draws
+  the labels at the interior axes in the x- or y-direction respectively.
 
 - independent:
 
@@ -229,6 +217,27 @@ facet_grid2(
   An object created by a call to a strip function, such as
   [`strip_vanilla`](https://teunbrand.github.io/ggh4x/reference/strip_vanilla.md).
 
+- remove_labels:
+
+  A `character(1)` or `logical(1)` determining whether axis text is
+  displayed at inner panels. One of the following:
+
+  `"none"` or `FALSE`
+
+  :   Display axis text at all axes (default).
+
+  `"x"`
+
+  :   Display axis text at outer margins and all inner y-axes.
+
+  `"y"`
+
+  :   Display axis text at outer margins and all inner x-axes.
+
+  `"all"` or `TRUE`
+
+  :   Only display axis text at the outer margins.
+
 ## Value
 
 A `Facet` ggproto object that can be added to a plot.
@@ -259,10 +268,15 @@ p + facet_grid2(cyl ~ drv, axes = "all")
 
 # Repeat only y-axes
 p + facet_grid2(cyl ~  drv, axes = "y")
+#> Warning: The `"x"` and `"y"` option for the `axes` argument was deprecated in ggh4x
+#> 0.4.0.
+#> ℹ Please use `"all_x"` or `"all_y"` instead.
 
 
 # Repeat axes without x-labels
 p + facet_grid2(cyl ~ drv, axes = "all", remove_labels = "x")
+#> Warning: The `remove_labels` argument was deprecated in ggh4x 0.4.0.
+#> ℹ Please use `axis.labels` instead.
 
 
 # Grid facets with independent axes for every panel

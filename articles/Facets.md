@@ -40,11 +40,11 @@ p + facet_wrap2(vars(class))
 The difference is even when `scales = "fixed"` (the default), you can
 draw the axes at (some or all) inner facets with the `axes` argument.
 Moreover, you can choose to omit the axis labels but keep the axis ticks
-of the inner facets by setting the `remove_labels` argument.
+of the inner facets by setting the `axis.labels` argument.
 
 ``` r
 
-p + facet_wrap2(vars(class), axes = "all", remove_labels = "x")
+p + facet_wrap2(vars(class), axes = "all", axis.labels = "all_y")
 ```
 
 ![](Facets_files/figure-html/wrap_axes-1.png)
@@ -72,7 +72,7 @@ has.
 
 ``` r
 
-p + facet_grid2(vars(year), vars(drv), axes = "all", remove_labels = "y")
+p + facet_grid2(vars(year), vars(drv), axes = "all", axis.labels = "all_x")
 ```
 
 ![](Facets_files/figure-html/grid_axes-1.png)
@@ -209,7 +209,7 @@ duplicating the axes or just the axis ticks.
 p + 
   facet_nested_wrap(
     vars(cyl, drv), dir = "v", strip.position = "left",
-    axes = "all", remove_labels = "x"
+    axes = "all", axis.labels = "all_y"
   ) +
   theme(strip.placement = "outside")
 ```
