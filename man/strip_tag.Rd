@@ -5,7 +5,7 @@
 \title{Strips as tags}
 \usage{
 strip_tag(
-  clip = "inherit",
+  clip = NULL,
   order = c("x", "y"),
   just = c(0, 1),
   text_x = NULL,

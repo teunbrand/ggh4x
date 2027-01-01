@@ -66,21 +66,25 @@
 #' p + facet_wrap2(vars(class), axes = "all", remove_labels = "x")
 facet_wrap2 <- function(
   facets, nrow = NULL, ncol = NULL,
-  scales = "fixed", axes = "margins",
-  remove_labels = "none",
+  scales = "fixed", space = "fixed",
+  axes = "margins",
+  axis.labels = "all",
   shrink = TRUE, labeller = "label_value",
   as.table = TRUE, drop = TRUE,
   dir = "h", strip.position = "top",
   trim_blank = TRUE,
-  strip = "vanilla"
+  strip = "vanilla",
+  remove_labels = deprecated()
 ) {
   new_wrap_facets(
-    facets, nrow, ncol,
-    scales, axes, remove_labels,
-    shrink, labeller,
-    as.table, drop, dir,
-    strip.position, strip,
-    trim_blank,
+    facets = facets, nrow = nrow, ncol = ncol,
+    scales = scales, space = space,
+    axes = axes, axis_labels = axis.labels,
+    shrink = shrink, labeller = labeller,
+    as.table = as.table, drop = drop, dir = dir,
+    strip.position = strip.position, strip = strip,
+    trim_blank = trim_blank,
+    rmlab = remove_labels,
     super = FacetWrap2
   )
 }
@@ -89,27 +93,53 @@ facet_wrap2 <- function(
 
 new_wrap_facets <- function(
   facets, nrow, ncol,
-  scales, axes, rmlab,
+  scales, space, axes, axis_labels,
   shrink, labeller,
   as.table, drop, dir,
   strip.position, strip,
   trim_blank,
-  params = list(), super = FacetWrap2
+  params = list(), rmlab = deprecated(),
+  super = FacetWrap2,
+  call = caller_env()
 ) {
+
+
+  # Deal with deprecations
+  if (axes %in% c("x", "y")) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I('The `"x"` and `"y"` option for the `axes` argument'),
+      I('`"all_x"` or `"all_y"`'), env = call, user_env = caller_env(2)
+    )
+    axes <- switch(axes, x = "all_x", y = "all_y", axes)
+  }
+  if (lifecycle::is_present(rmlab)) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I("The `remove_labels` argument"),
+      I("`axis.labels`"), env = call, user_env = caller_env(2)
+    )
+    if (is.character(rmlab)) {
+      axis_labels <- switch(rmlab, none = "all", x = "all_y", y = "all_x", all = "margins")
+    } else if (is.logical(rmlab)) {
+      axis_labels <- !rmlab
+    }
+  }
+
   prototype <- facet_wrap(
     facets = facets, nrow = nrow, ncol = ncol,
-    scales = scales, shrink = shrink, labeller = labeller,
-    as.table = as.table, drop = drop, dir = dir,
+    scales = scales, space = space, shrink = shrink, labeller = labeller,
+    as.table = as.table, drop = drop, dir = dir, axes = axes,
+    axis.labels = axis_labels,
     strip.position = strip.position
   )$params
-  axes  <- .match_facet_arg(axes,   c("margins", "x", "y", "all"))
-  rmlab <- .match_facet_arg(rmlab,  c("none", "x", "y", "all"))
+
   strip <- resolve_strip(strip)
 
   dim <- if (trim_blank) NULL else c(prototype$nrow %||% NA, prototype$ncol %||% NA)
 
   # Make list of parameters
-  params <- c(prototype, params, list(dim = dim, axes = axes, rmlab = rmlab))
+  params <- c(prototype, params, list(dim = dim))
 
   ggproto(
     NULL, super,
@@ -131,311 +161,262 @@ new_wrap_facets <- function(
 #' @rdname ggh4x_extensions
 FacetWrap2 <- ggproto(
   "FacetWrap2", FacetWrap,
-  setup_aspect_ratio = function(coord, free, theme, ranges) {
-    # Rules for aspect ratio
-    aspect_ratio <- theme$aspect.ratio
-    if (is.null(aspect_ratio) && !free$x && !free$y) {
-      aspect_ratio <- coord$aspect(ranges[[1]])
-    }
-    if (is.null(aspect_ratio)) {
-      aspect_ratio <- 1
-      attr(aspect_ratio, "respect") <- FALSE
-    } else {
-      attr(aspect_ratio, "respect") <- TRUE
+
+  draw_panels = function (self, panels, layout, x_scales, y_scales, ranges, coord,
+                          data, theme, params) {
+
+    nrow <- panel_nrow(params$dim, layout)
+    ncol <- panel_ncol(params$dim, layout)
+    empty <- which(empty_cells(layout, nrow, ncol), arr.ind = TRUE)
+
+    if (nrow(empty) > 0) {
+      dummy_layout <- layout[0, ]
+      dummy_layout[seq_nrow(empty), ] <- NA
+      dummy_layout[, c("ROW", "COL")] <- empty[, c("row", "col")]
+      layout <- vec_rbind(layout, dummy_layout)
+      panels <- c(panels, rep(list(zeroGrob()), nrow(empty)))
     }
 
-    aspect_ratio
+    ggproto_parent(FacetWrap, self)$draw_panels(
+      panels = panels,
+      layout = layout, ranges = ranges, coord = coord, theme = theme,
+      params = params
+    )
   },
-  setup_layout = function(layout, coord, params) {
-    # Essentially just switch x/y when coord is flipped.
-    # Shouldn't this be the task of the coord (ideally)?
-    if (inherits(coord, "CoordFlip")) {
-      if (params$free$x) {
-        layout$SCALE_X <- seq_len(nrow(layout))
-      } else {
-        layout$SCALE_X <- 1L
+
+  attach_axes = function(table, layout, ranges, coord, theme, params) {
+
+    draw_axes   <- params$draw_axes   %||% list(x = FALSE, y = FALSE)
+    axis_labels <- params$axis_labels %||% list(x = TRUE,  y = TRUE)
+    free <- params$free %||% list(x = FALSE, y = FALSE)
+    zero <- list(zeroGrob())
+
+    ranges <- censor_labels(ranges, layout, axis_labels)
+    original <- render_axes(ranges, ranges, coord, theme, transpose = TRUE)
+
+    # Sort axes
+    x_order <- if (axis_labels$x) layout$SCALE_X else seq_len(nrow(layout))
+    y_order <- if (axis_labels$y) layout$SCALE_Y else seq_len(nrow(layout))
+    original$x <- lapply(original$x, `[`, i = x_order)
+    original$y <- lapply(original$y, `[`, i = y_order)
+
+    # Setup matrices for axes
+    nrow <- panel_nrow(params$dim, layout)
+    ncol <- panel_ncol(params$dim, layout)
+    index <- convertInd(layout$ROW, layout$COL, nrow)
+    empty <- matrix(zero, nrow, ncol)
+    top <- bottom <- left <- right <- empty
+
+    # Fill axis matrices
+    top[index]    <- replace_null(original$x$top, zero)
+    bottom[index] <- replace_null(original$x$bottom, zero)
+    left[index]   <- replace_null(original$y$left, zero)
+    right[index]  <- replace_null(original$y$right, zero)
+
+    # Suppress interior axes
+    if (!(free$x || draw_axes$x)) {
+      rows <- row(empty)[index]
+      top[-min(rows), ] <- zero
+      bottom[-max(rows), ] <- zero
+    }
+    if (!(free$y || draw_axes$y)) {
+      cols <- col(empty)[index]
+      left[, -min(cols)] <- zero
+      right[, -max(cols)] <- zero
+    }
+
+    z <- 3L
+    if (!isTRUE(calc_element("axis.ontop", theme) %||% TRUE)) {
+      z <- 0L
+    }
+
+    empty <- matrix(TRUE, nrow, ncol)
+    empty[index[!is.na(layout$PANEL)]] <- FALSE
+
+    if (!any(empty)) {
+      axes <- list(top = top, bottom = bottom, left = left, right = right)
+      return(weave_axes(table, axes, empty, z = z))
+    }
+
+    matched <- vec_match(
+      data_frame0(ROW = as.vector(row(empty)), COL = as.vector(col(empty))),
+      layout[, c("ROW", "COL")]
+    )
+
+    empty_bottom <- which(apply(empty,   2, function(x) c(diff(x) == 1, FALSE)))
+    empty_top    <- which(apply(empty,   2, function(x) c(FALSE, diff(x) == -1)))
+    empty_right  <- which(t(apply(empty, 1, function(x) c(diff(x) == 1, FALSE))))
+    empty_left   <- which(t(apply(empty, 1, function(x) c(FALSE, diff(x) == -1))))
+
+    inside <- (theme$strip.placement %||% "inside") == "inside"
+    strip <- params$strip.position %||% "top"
+    clash <- c(top = FALSE, bottom = FALSE, left = FALSE, right = FALSE)
+
+    if (length(empty_bottom) > 0) {
+      x_axes <- original$x$bottom[matched[empty_bottom]]
+      clash["bottom"] <- strip == "bottom" &&
+        !inside &&
+        !free$x &&
+        !all(vapply(x_axes, is_zero, logical(1)))
+      if (!clash["bottom"]) {
+        bottom[empty_bottom] <- x_axes
       }
-      if (params$free$y) {
-        layout$SCALE_Y <- seq_len(nrow(layout))
-      } else {
-        layout$SCALE_Y <- 1L
+    }
+
+    if (length(empty_top) > 0) {
+      x_axes <- original$x$top[matched[empty_top]]
+      clash["top"] <- strip == "top" &&
+        !inside &&
+        !free$x &&
+        !all(vapply(x_axes, is_zero, logical(1)))
+      if (!clash["top"]) {
+        top[empty_top] <- x_axes
       }
     }
 
-    layout
-  },
-  setup_panel_table = function(self, panels, layout, #empty, position,
-                               theme, coord, ranges, params) {
-    ncol <- params$dim[2] %||% max(c(layout$.LEFT, layout$.RIGHT))
-    nrow <- params$dim[1] %||% max(c(layout$.TOP,  layout$.BOTTOM))
-
-    aspect <- self$setup_aspect_ratio(coord, params$free, theme, ranges)
-
-    respect <- params$respect %||% attr(aspect, "respect") %||% FALSE
-    widths  <- params$widths  %||% unit(1, "null")
-    heights <- params$heights %||% unit(abs(aspect %||% 1), "null")
-
-    panel_table <- gtable(
-      widths  = rep(widths,  length.out = ncol),
-      heights = rep(heights, length.out = nrow),
-      respect = respect
-    )
-    panel_table <- gtable_add_grob(
-      panel_table, panels,
-      t = layout$.TOP,  b = layout$.BOTTOM,
-      l = layout$.LEFT, r = layout$.RIGHT,
-      z = 1, clip = coord$clip, name = paste0("panel-", seq_along(panels))
-    )
-    panel_table <- gtable_add_col_space(
-      panel_table, calc_element("panel.spacing.x", theme)
-    )
-    panel_table <- gtable_add_row_space(
-      panel_table, calc_element("panel.spacing.y", theme)
-    )
-    panel_table
-  },
-  setup_axes = function(axes, layout, params, theme) {
-
-    # Takes rendered axes and picks the right ones for the facets
-    nrow  <- max(layout$ROW)
-    ncol  <- max(layout$COL)
-    index <- cbind(layout$ROW, layout$COL)
-    empties <- matrix(TRUE, nrow, ncol)
-    empties[index] <- FALSE
-
-    # Initialise empty axes
-    top <- bottom <- left <- right <- matrix(list(zeroGrob()), nrow, ncol)
-    # Fill axes by scale ID
-    top[index]    <- axes$x$top[layout$SCALE_X]
-    bottom[index] <- axes$x$bottom[layout$SCALE_X]
-    left[index]   <- axes$y$left[layout$SCALE_Y]
-    right[index]  <- axes$y$right[layout$SCALE_Y]
-
-    repeat_x <- params$free$x | params$axes$x
-    repeat_y <- params$free$y | params$axes$y
-
-    # Remove redundant axes if they don't need to be repeated
-    if (!repeat_x) {
-      top[-1, ] <- list(zeroGrob())
-      bottom[-nrow, ] <- list(zeroGrob())
-    }
-    if (!repeat_y) {
-      left[, -1] <- list(zeroGrob())
-      right[, -ncol] <- list(zeroGrob())
+    if (length(empty_right) > 0) {
+      y_axes <- original$y$right[matched[empty_right]]
+      clash["right"] <- strip == "right" &&
+        !inside &&
+        !free$y &&
+        !all(vapply(y_axes, is_zero, logical(1)))
+      if (!clash["right"]) {
+        right[empty_right] <- y_axes
+      }
     }
 
-    # Purge labels from redundant axes
-    if (params$axes$x && params$rmlab$x && !params$free$x) {
-      top[-1, ] <- lapply(top[-1, ], purge_guide_labels)
-      bottom[-nrow, ] <- lapply(bottom[-nrow, ], purge_guide_labels)
-    }
-    if (params$axes$y && params$rmlab$y && !params$free$y) {
-      left[, -1] <- lapply(left[, -1], purge_guide_labels)
-      right[, -ncol] <- lapply(right[, -ncol], purge_guide_labels)
+    if (length(empty_left) > 0) {
+      y_axes <- original$y$left[matched[empty_left]]
+      clash["left"] <- strip == "left" &&
+        !inside &&
+        !free$y &&
+        !all(vapply(y_axes, is_zero, logical(1)))
+      if (!clash["left"]) {
+        left[empty_left] <- y_axes
+      }
     }
 
-    # Measure after deletion of axes, but before placing them back.
-    # This assures that the gap between dangling panels isn't too big.
-    measurements <- .measure_axes(list(top = top, bottom = bottom,
-                                       left = left, right = right))
-
-    if (!any(empties)) {
-      out <- list(
-        top = top,
-        bottom = bottom,
-        left = left,
-        right = right,
-        measurements = measurements
+    if (any(clash)) {
+      cli::cli_warn(
+        "Suppressing axis rendering when \\
+        {.code strip.position =\"{strip}\"} and \\
+        {.code strip.placement = \"outside\".}"
       )
-      return(out)
+    }
+    axes <- list(top = top, bottom = bottom, left = left, right = right)
+    weave_axes(table, axes, empty, z = z)
+  },
+
+  init_gtable = function(panels, layout, theme, ranges, params,
+                         aspect_ratio = NULL) {
+    aspect <- abs(aspect_ratio %||% 1)
+
+    # The `trim_blank` trick is to literally grab the dimensions from the params
+    nrow <- panel_nrow(params$dim, layout)
+    ncol <- panel_ncol(params$dim, layout)
+
+    widths <- unit(rep(1, ncol), "null")
+    heights <- unit(rep(aspect, nrow), "null")
+    space <- params$space_free %||% list(x = FALSE, y = FALSE)
+
+    if (space$x) {
+      # Because we want to accommodate FacetManual,
+      # we take not ROW == 1, but the smallest row.
+      idx <- vapply(
+        split(seq_along(layout$PANEL), layout$COL),
+        function(i) i[which.min(layout$ROW[i])],
+        integer(1), USE.NAMES = FALSE
+      )
+      widths <- vapply(idx, function(i) diff(ranges[[i]]$x.range), numeric(1))
+      widths <- unit(widths, "null")
+    }
+    if (space$y) {
+      # Ditto for COL == 1
+      idx <- vapply(
+        split(seq_along(layout$PANEL), layout$ROW),
+        function(i) i[which.min(layout$COL[i])],
+        integer(1), USE.NAMES = FALSE
+      )
+      heights <- vapply(idx, function(i) diff(ranges[[i]]$y.range), numeric(1))
+      heights <- unit(heights * aspect, "null")
     }
 
-
-    # Place back necessary axes that were removed prior, e.g. when there are
-    # missing panels so the marginal axes should not be the most extreme one.
-    # browser()
-
-    row_ind <- row(empties)
-    col_ind <- col(empties)
-    inside <- (calc_element("strip.placement", theme) %||% "inside") == "inside"
-
-    bottom_empty <- apply(empties, 2, function(x) c(diff(x) == 1, FALSE))
-    if (any(bottom_empty)) {
-      pos <- which(bottom_empty, arr.ind = TRUE)
-      loc <- data_frame0(ROW = pos[, 1], COL = pos[, 2])
-      panels <- vec_match(loc, layout[, c("ROW", "COL")])
-      replace <- axes$x$bottom[panels]
-      if (params$strip.position == "bottom" && !inside &&
-          any(!vapply(replace, is.zero, logical(1))) && !params$free$x) {
-        cli::cli_warn(
-          "Suppressing axis rendering when {.code strip.position = \"bottom\"} \\
-          and {.code strip.placement == \"outside\"}"
-        )
-      } else {
-        bottom[pos] <- replace
-      }
-    }
-
-    top_empty <- apply(empties, 2, function(x) c(FALSE, diff(x) == -1))
-    if (any(top_empty)) {
-      pos <- which(top_empty, arr.ind = TRUE)
-      loc <- data_frame0(ROW = pos[, 1], COL = pos[, 2])
-      panels <- vec_match(loc, layout[, c("ROW", "COL")])
-      replace <- axes$x$top[panels]
-      if (params$strip.position == "top" && !inside &&
-          any(!vapply(replace, is.zero, logical(1))) && !params$free$x) {
-        cli::cli_warn(
-          "Suppressing axis rendering when {.code strip.position = \"top\"} \\
-          and {.code strip.placement == \"outside\"}"
-        )
-      } else {
-        top[pos] <- replace
-      }
-    }
-
-    right_empty <- t(apply(empties, 1, function(x) c(diff(x) == 1, FALSE)))
-    if (any(right_empty)) {
-      pos <- which(right_empty, arr.ind = TRUE)
-      loc <- data_frame0(ROW = pos[, 1], COL = pos[, 2])
-      panels <- vec_match(loc, layout[, c("ROW", "COL")])
-      replace <- axes$y$right[panels]
-      if (params$strip.position == "right" && !inside &&
-          any(!vapply(replace, is.zero, logical(1))) && !params$free$y) {
-        cli::cli_warn(
-          "Suppressing axis rendering when {.code strip.position = \"right\"} \\
-          and {.code strip.placement == \"outside\"}"
-        )
-      }
-      right[pos] <- replace
-    }
-
-    left_empty <- t(apply(empties, 1, function(x) c(FALSE, diff(x) == -1)))
-    if (any(left_empty)) {
-      pos <- which(left_empty, arr.ind = TRUE)
-      loc <- data_frame0(ROW = pos[, 1], COL = pos[, 2])
-      panels <- vec_match(loc, layout[, c("ROW", "COL")])
-      replace <- axes$y$left[panels]
-      if (params$strip.position == "left" && !inside &&
-          any(!vapply(replace, is.zero, logical(1))) && !params$free$y) {
-        cli::cli_warn(
-          "Suppressing axis rendering when {.code strip.position = \"left\"} \\
-          and {.code strip.placement == \"outside\"}"
-        )
-      }
-      left[pos] <- replace
-    }
-
-    list(
-      top = top,
-      bottom = bottom,
-      left = left,
-      right = right,
-      measurements = measurements
+    table <- gtable(
+      widths = widths, heights = heights,
+      respect = !is.null(aspect_ratio)
     )
+    table <- gtable_add_grob(
+      table, panels,
+      t = layout$.TOP    %||% layout$ROW,
+      b = layout$.BOTTOM %||% layout$ROW,
+      l = layout$.LEFT   %||% layout$COL,
+      r = layout$.RIGHT  %||% layout$COL,
+      z = rep(1, length(panels)), clip = "off",
+      name = paste(
+        "panel", layout$COL, layout$ROW, sep = "-"
+      )
+    )
+    table <- gtable_add_col_space(
+      table, calc_element("panel.spacing.x", theme)
+    )
+    table <- gtable_add_row_space(
+      table, calc_element("panel.spacing.y", theme)
+    )
+    table
   },
-  attach_axes = function(panel_table, axes, sizes) {
-    panel_table <-
-      weave_tables_row(panel_table, axes$top,   -1, sizes$top,    "axis-t", 3)
-    panel_table <-
-      weave_tables_row(panel_table, axes$bottom, 0, sizes$bottom, "axis-b", 3)
-    panel_table <-
-      weave_tables_col(panel_table, axes$left,  -1, sizes$left,   "axis-l", 3)
-    panel_table <-
-      weave_tables_col(panel_table, axes$right,  0, sizes$right,  "axis-r", 3)
-    panel_table
+
+  attach_strips = function(self, table, layout, params, theme) {
+    # Strip layout logic need panel IDs in layout space, not in data space.
+    keep <- !is.na(layout$PANEL)
+    layout$PANEL <- seq_nrow(layout)
+    layout <- layout[keep, ]
+
+    strip <- self$strip
+    strip$setup(layout, params, theme, type = "wrap")
+    clip <- calc_element("strip.clip", theme) %||% "inherit"
+    table <- strip$incorporate_wrap(
+      table, params$strip.position, clip = clip
+    )
+    self$finish_panels(table, layout, params, theme)
   },
+
   finish_panels = function(self, panels, layout, params, theme) {
     panels
-  },
-  draw_panels = function(self, panels, layout,
-                         x_scales, y_scales,
-                         ranges, coord, data, theme, params) {
-    if ((params$free$x || params$free$y) && !coord$is_free()) {
-      cli::cli_abort("{.fn {snake_class(coord)}} doesn't support free scales.")
-    }
-    strip  <- self$strip
-    layout <- self$setup_layout(layout, coord, params)
-
-    # Setup parameters
-    ncol <- max(layout$COL)
-    nrow <- max(layout$ROW)
-    layout$.TOP  <- layout$.BOTTOM <- layout$ROW
-    layout$.LEFT <- layout$.RIGHT  <- layout$COL
-    if (!is.null(params$dim)) {
-      if (is.na(params$dim[1])) {
-        params$dim[1] <- nrow
-      }
-      if (is.na(params$dim[2])) {
-        params$dim[2] <- ncol
-      }
-    }
-
-    # Setup panels
-    panel_table <- self$setup_panel_table(
-      panels, layout, theme, coord, ranges, params
-    )
-
-    # Deal with axes
-    axes <- render_axes(ranges, ranges, coord, theme, transpose = TRUE)
-    axes <- self$setup_axes(axes, layout, params,theme)
-    panel_table <- self$attach_axes(panel_table, axes, axes$measurements)
-
-    # Deal with strips
-    strip$setup(layout, params, theme, type = "wrap")
-    panel_table <- strip$incorporate_wrap(
-      panel_table, params$strip.position, clip = coord$clip, axes$measurements
-    )
-
-    self$finish_panels(panels = panel_table, layout = layout,
-                       params = params, theme = theme)
   }
 )
 
-# Helpers -----------------------------------------------------------------
-
-purge_guide_labels <- function(guide) {
-  if (is.zero(guide)) {
-    return(guide)
+# The main difference in axis treatment between FacetWrap and FacetWrap2 is that
+# we preventively bookkeep more accurately for FacetManual
+empty_cells <- function(layout, nrow, ncol) {
+  empty <- matrix(TRUE, nrow, ncol)
+  t <- layout$.TOP    %||% layout$ROW
+  b <- layout$.BOTTOM %||% layout$ROW
+  l <- layout$.LEFT   %||% layout$COL
+  r <- layout$.RIGHT  %||% layout$COL
+  for (i in seq_nrow(layout)) {
+    j <- t[i]:b[i]
+    k <- l[i]:r[i]
+    empty[j, k] <- FALSE
   }
-
-  is_axis <- which(names(guide$children) == "axis")
-  axis <- guide$children[[is_axis]]
-
-  dim <- dim(axis)
-  is_label <- vapply(axis$grobs, inherits, logical(1),
-                     what = c("titleGrob", "richtext_grob", "zeroGrob"))
-
-  axis$layout <- axis$layout[!is_label, , drop = FALSE]
-  axis$grobs <- axis$grobs[!is_label]
-  axis <- gtable_trim(axis)
-
-  guide$children[[is_axis]] <- axis
-  guide$width  <- guide$vp$width  <- sum(axis$widths)
-  guide$height <- guide$vp$height <- sum(axis$heights)
-  guide
+  empty
 }
 
-.match_facet_arg <- function(value, options, x = 2, y = 3, both = 4, neither = 1,
-                             nm = deparse(substitute(value))) {
-  if (is.logical(value) && length(value) == 1 && !is.na(value)) {
-    if (value) {
-      value <- options[both]
-    } else {
-      value <- options[neither]
-    }
-  } else {
-    value <- rlang::arg_match0(value, options, arg_nm = nm)
+replace_null <- function(x, replacement) {
+  x[vapply(x, is.null, logical(1))] <- replacement
+  x
+}
+
+panel_nrow <- function(dim, layout) {
+  if (!is.null(dim[1]) && !is.na(dim[1])) {
+    return(dim[1])
   }
-  list(
-    x = any(value %in% options[c(x, both)]),
-    y = any(value %in% options[c(y, both)])
-  )
+  max(layout$.TOP, layout$.BOTTOM, layout$ROW)
 }
 
-.measure_axes <- function(axes) {
-  top    <- unit(apply(axes$top,    1, max_height, value_only = TRUE), "cm")
-  bottom <- unit(apply(axes$bottom, 1, max_height, value_only = TRUE), "cm")
-  left   <- unit(apply(axes$left,   2, max_width,  value_only = TRUE), "cm")
-  right  <- unit(apply(axes$right,  2, max_width,  value_only = TRUE), "cm")
-  list(top = top, bottom = bottom, left = left, right = right)
+panel_ncol <- function(dim, layout) {
+  if (!is.null(dim[2]) && !is.na(dim[2])) {
+    return(dim[2])
+  }
+  max(layout$.LEFT, layout$.RIGHT, layout$COL)
 }
+

@@ -1,5 +1,15 @@
 # ggh4x (development version)
 
+* `facet_wrap2()`, `facet_grid2()` and their children are now more aligned 
+  with ggplot2 (#204).
+    * The `remove_labels` argument is reworked as `axis.labels`.
+    * The `axis` argument options are now the same.
+    * Wrap layouts now get invisible panels, which allows patchwork to
+      better align `trim_blank = FALSE` plots (patchwork#442, #202).
+    * The `dir` argument logic is delegated to ggplot2's innards.
+    * The `facet_wrap2(space)` argument is ported.
+* `facet_manual()` and `facet_nested()` now treat `layer(layout)` settings
+  similar to `facet_wrap()` and `facet_grid()` respectively.
 * `facet_manual()` now works when the theme leaves `strip.placement` unset,
   as in `theme_void()` (#217).
 * Incorporated `from_theme()` in many default aesthetics, allow the new layer

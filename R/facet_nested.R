@@ -63,7 +63,7 @@ facet_nested <- function(
   scales = "fixed",
   space  = "fixed",
   axes   = "margins",
-  remove_labels = "none",
+  axis.labels = "all",
   independent = "none",
   shrink = TRUE,
   labeller = "label_value",
@@ -76,7 +76,8 @@ facet_nested <- function(
   resect = unit(0, "mm"),
   render_empty = TRUE,
   strip = "nested",
-  bleed = NULL
+  bleed = NULL,
+  remove_labels = deprecated()
 ) {
   strip <- resolve_strip(strip)
   if (!is.null(bleed)) {
@@ -110,11 +111,13 @@ facet_nested <- function(
   )
 
   new_grid_facets(
-    rows, cols,
-    scales, space, axes, remove_labels, independent,
-    shrink, labeller, as.table, switch,
-    drop, margins, render_empty, strip,
+    rows = rows, cols = cols,
+    scales = scales, space = space, axes = axes, axis_labels = axis.labels,
+    indy = independent,
+    shrink = shrink, labeller = labeller, as.table = as.table, switch = switch,
+    drop = drop, margins = margins, render_empty = render_empty, strip = strip,
     params = params,
+    rmlab = remove_labels,
     super = FacetNested
   )
 }
@@ -127,7 +130,7 @@ facet_nested <- function(
 #' @rdname ggh4x_extensions
 FacetNested <- ggproto(
   "FacetNested", FacetGrid2,
-  map_data = function(data, layout, params) {
+  map_data = function(self, data, layout, params) {
     # Handle empty data
     if (empty(data)) {
       return(cbind(data, PANEL = integer(0)))
@@ -142,12 +145,25 @@ FacetNested <- ggproto(
       return(data)
     }
 
+    layer_layout <- attr(data, "layout", exact = TRUE)
+    if (identical(layer_layout, "fixed")) {
+      data <- ggproto_parent(FacetGrid, self)$map_data(data, layout, params)
+      return(data)
+    }
+
     margin_vars <- list(intersect(names(rows), names(data)),
                         intersect(names(cols), names(data)))
 
     # Add variables
     data <- reshape_add_margins(data, margin_vars, params$margins)
     facet_vals <- eval_facets(c(rows, cols), data, params$.possible_columns)
+
+    if (identical(layer_layout, "fixed_rows")) {
+      facet_vals <- facet_vals[setdiff(names(facet_vals), names(params$cols))]
+    }
+    if (identical(layer_layout, "fixed_cols")) {
+      facet_vals <- facet_vals[setdiff(names(facet_vals), names(params$rows))]
+    }
 
     # Only set as missing if it has no variable in that direction
     missing_facets <- character(0)
@@ -181,6 +197,10 @@ FacetNested <- ggproto(
       keys <- join_keys(facet_vals, layout,
                         by = vars[vars %in% names(facet_vals)])
       data$PANEL <- layout$PANEL[match(keys$x, keys$y)]
+    }
+
+    if (is_integerish(layer_layout)) {
+      data <- vec_slice(data, data$PANEL %in% layer_layout)
     }
     data
   },
@@ -260,8 +280,6 @@ add_nest_indicator <- function(panels, params, theme) {
   layout   <- layout[is_strip, ]
 
   active <- unit(c(0, 1), "npc") + c(1, -1) * params$resect
-
-  # browser()
 
   h_strip <- layout
   if (!solo) {

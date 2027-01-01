@@ -207,6 +207,14 @@ FacetManual <- ggproto(
     }
     vars <- params$facets
 
+    layer_layout <- attr(data, "layout", exact = TRUE)
+    if (identical(layer_layout, "fixed")) {
+      n <- vec_size(data)
+      data <- vec_rep(data, vec_size(layout))
+      data$PANEL <- vec_rep_each(layout$PANEL, n)
+      return(data)
+    }
+
     if (length(vars) == 0) {
       data$PANEL <- layout$PANEL
       return(data)
@@ -232,11 +240,19 @@ FacetManual <- ggproto(
       rownames(facet_vals) <- NULL
     }
 
+    if (nrow(facet_vals) < 1) {
+      data$PANEL <- -1
+      return(data)
+    }
 
     keys <- join_keys(facet_vals, layout, by = names(vars))
     data$PANEL <- layout$PANEL[match(keys$x, keys$y)]
-    data <- data[!is.na(data$PANEL),] # Drop data
-    data
+
+    keep <- !is.na(data$PANEL)
+    if (is_integerish(layer_layout)) {
+      keep <- keep & data$PANEL %in% layer_layout
+    }
+    vec_slice(data, keep)
   },
 
   setup_aspect_ratio = function(coord, free, theme, ranges) {
@@ -334,10 +350,10 @@ FacetManual <- ggproto(
     }
     strip <- self$strip
 
+    aspect <- self$setup_aspect_ratio(coord, params$free, theme, ranges)
+
     # Setup panels
-    panels <- self$setup_panel_table(
-      panels, layout, theme, coord, ranges, params
-    )
+    panels <- self$init_gtable(panels, layout, theme, ranges, params, aspect)
 
     # Deal with axes
     axes <- render_axes(ranges, ranges, coord, theme, transpose = TRUE)
@@ -368,7 +384,7 @@ FacetManual <- ggproto(
 
     strip$setup(layout, params, theme, type = "wrap")
     panels <- strip$incorporate_wrap(
-      panels, params$strip.position, clip = coord$clip, sizes
+      panels, params$strip.position, clip = coord$clip
     )
 
     self$finish_panels(panels = panels, layout = layout,

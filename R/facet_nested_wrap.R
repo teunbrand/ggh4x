@@ -48,8 +48,8 @@
 #'   theme(ggh4x.facet.nestline = element_line(linetype = 3))
 facet_nested_wrap <- function(
   facets, nrow = NULL, ncol = NULL,
-  scales = "fixed", axes = "margins",
-  remove_labels = "none",
+  scales = "fixed", space = "fixed",
+  axes = "margins", axis.labels = "all",
   shrink = TRUE, labeller = "label_value",
   as.table = TRUE, drop = TRUE,
   dir = "h", strip.position = "top",
@@ -58,7 +58,8 @@ facet_nested_wrap <- function(
   resect = unit(0, "mm"),
   trim_blank = TRUE,
   strip = "nested",
-  bleed = NULL
+  bleed = NULL,
+  remove_labels = deprecated()
 ) {
   strip <- resolve_strip(strip)
   if (!is.null(bleed)) {
@@ -90,12 +91,14 @@ facet_nested_wrap <- function(
     resect = resect
   )
   new_wrap_facets(
-    facets, nrow, ncol,
-    scales, axes, remove_labels,
-    shrink, labeller,
-    as.table, drop, dir,
-    strip.position, strip,
-    trim_blank, params,
+    facets = facets, nrow = nrow, ncol = ncol,
+    scales = scales, space = space,
+    axes = axes, axis_labels = axis.labels,
+    shrink = shrink, labeller = labeller,
+    as.table = as.table, drop = drop, dir = dir,
+    strip.position = strip.position, strip = strip,
+    trim_blank = trim_blank, params = params,
+    rmlab = remove_labels,
     super = FacetNestedWrap
   )
 }

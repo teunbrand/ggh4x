@@ -103,7 +103,7 @@ facet_grid2 <- function(
   scales = "fixed",
   space  = "fixed",
   axes   = "margins",
-  remove_labels = "none",
+  axis.labels = "all",
   independent = "none",
   shrink   = TRUE,
   labeller = "label_value",
@@ -112,13 +112,16 @@ facet_grid2 <- function(
   drop    = TRUE,
   margins = FALSE,
   render_empty = TRUE,
-  strip = "vanilla"
+  strip = "vanilla",
+  remove_labels = deprecated()
 ) {
   new_grid_facets(
-    rows, cols,
-    scales, space, axes, remove_labels, independent,
-    shrink, labeller, as.table, switch,
-    drop, margins, render_empty, strip,
+    rows = rows, cols = cols,
+    scales = scales, space = space, axes = axes, axis_labels = axis.labels,
+    indy = independent,
+    shrink = shrink, labeller = labeller, as.table = as.table, switch = switch,
+    drop = drop, margins = margins, render_empty = render_empty, strip = strip,
+    rmlab = remove_labels,
     super = FacetGrid2
   )
 }
@@ -127,27 +130,53 @@ facet_grid2 <- function(
 
 new_grid_facets <- function(
   rows, cols,
-  scales, space, axes, rmlab, indy,
+  scales, space, axes, axis_labels, indy,
   shrink, labeller, as.table, switch,
   drop, margins, render_empty, strip,
-  params = list(), super = FacetGrid2
+  params = list(), rmlab = deprecated(), super = FacetGrid2,
+  call = caller_env()
 ) {
+  # Deprecations
+  if (axes %in% c("x", "y")) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I('The `"x"` and `"y"` option for the `axes` argument'),
+      I('`"all_x"` or `"all_y"`'), env = call, user_env = caller_env(2)
+    )
+    axes <- switch(axes, x = "all_x", y = "all_y", axes)
+  }
+  if (lifecycle::is_present(rmlab)) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I("The `remove_labels` argument"),
+      I("`axis.labels`"), env = call, user_env = caller_env(2)
+    )
+    if (is.character(rmlab)) {
+      axis_labels <- switch(rmlab, none = "all", x = "all_y", y = "all_x", all = "margins")
+    } else if (is.logical(rmlab)) {
+      axis_labels <- !rmlab
+    }
+  }
+
+  prototype <- facet_grid(rows = rows, cols = cols)$params
+
   # Check arguments
   switch <- switch %||% "none"
   switch <- arg_match0(switch, c("none", "both", "x", "y"))
   labeller <- check_labeller(labeller)
-  axes  <- .match_facet_arg(axes,   c("margins", "x", "y", "all"))
-  free  <- .match_facet_arg(scales, c("fixed", "free_x", "free_y", "free"))
-  space <- .match_facet_arg(space,  c("fixed", "free_x", "free_y", "free"))
-  rmlab <- .match_facet_arg(rmlab,  c("none", "x", "y", "all"))
-  indy  <- .match_facet_arg(indy,   c("none", "x", "y", "all"))
+  free  <- .match_facet_arg(scales, c("fixed", "free_x", "free_y", "free"), call = call)
+  space <- .match_facet_arg(space,  c("fixed", "free_x", "free_y", "free"), call = call)
+  indy  <- .match_facet_arg(indy,   c("none", "x", "y", "all"), call = call)
+  axes  <- .match_facet_arg(axes, c("margins", "all_x", "all_y", "all"))
+  axis_labels <- .match_facet_arg(axis_labels, c("margins", "all_x", "all_y", "all"))
   strip <- resolve_strip(strip)
 
   # Validate axes drawing parameters
-  axis_params <- .validate_independent(indy, free, space, rmlab)
+  axis_params <- .validate_independent(indy, free, space, axes, axis_labels, call = call)
+
 
   # Setup facet variables
-  facets <- facet_grid(rows = rows, cols = cols)$params[c("rows", "cols")]
+  facets <- prototype[c("rows", "cols")]
 
   # Make list of parameters
   params <- c(params, axis_params, list(
@@ -158,7 +187,6 @@ new_grid_facets <- function(
     as.table = as.table,
     switch = switch,
     drop = drop,
-    axes = axes,
     render_empty = !isFALSE(render_empty)
   ))
 
@@ -190,50 +218,45 @@ FacetGrid2 <- ggproto(
   vars_combine = function(...) {
     combine_vars(...)
   },
-  compute_layout = function(data, params, self) {
-
+  compute_layout = function(self, data, params) {
     rows <- params$rows
     cols <- params$cols
+
+    check_facet_vars(names(rows), names(cols), name = snake_class(self))
+
     dups <- intersect(names(rows), names(cols))
     if (length(dups) > 0) {
       cli::cli_abort(c(
-        "Facetting variables can only appear in {.arg rows} or \\
-        {.arg cols}, not both.",
-        i = "Duplicated variables: {.val dups}"
-      ))
+        "Faceting variables can only appear in {.arg rows} or {.arg cols}, not both.",
+        "i" = "Duplicated variables: {.val {dups}}"
+      ), call = call2(snake_class(self)))
     }
 
-    # Use `self$vars_combine` instead of `combine_vars`
-    base_rows <- self$vars_combine(data, params$plot_env, rows,
-                                   drop = params$drop)
+    base_rows <- self$vars_combine(data, params$plot_env, rows, drop = params$drop)
     if (!params$as.table) {
-      rev_order <- function(x) {factor(x, levels = rev(ulevels(x)))}
+      rev_order <- function(x) factor(x, levels = rev(ulevels(x)))
       base_rows[] <- lapply(base_rows, rev_order)
     }
-    # Use `self$vars_combine` instead of `combine_vars`
-    base_cols <- self$vars_combine(data, params$plot_env, cols,
-                                   drop = params$drop)
+    base_cols <- self$vars_combine(data, params$plot_env, cols, drop = params$drop)
     base <- df.grid(base_rows, base_cols)
 
     if (nrow(base) == 0) {
-      out <- data_frame0(
+      return(data_frame0(
         PANEL   = factor(1L),
         ROW     = 1L,
         COL     = 1L,
         SCALE_X = 1L,
         SCALE_Y = 1L
-      )
-      return(out)
+      ))
     }
 
-    # Adding margins
-    base <- reshape_add_margins(base, list(names(rows), names(cols)),
-                                params$margins)
+    # Add margins
+    base <- reshape_add_margins(base, list(names(rows), names(cols)), params$margins)
     base <- unique0(base)
 
-    if (!params$render_empty) {
-      universe <- self$vars_combine(data, params$plot_env, c(rows, cols),
-                              drop = params$drop)
+    # Handle empty rendering
+    if (!(params$render_empty %||% TRUE)) {
+      universe <- self$vars_combine(data, params$plot_env, c(rows, cols), drop = params$drop)
       render <- vec_in(base, universe)
     } else {
       render <- rep(TRUE, nrow(base))
@@ -254,232 +277,233 @@ FacetGrid2 <- ggproto(
       id(base[names(cols)])
     }
 
-    panels <- data_frame0(PANEL = panel, ROW = rows, COL = cols, base,
-                          .render = render)
+    panels <- data_frame0(PANEL = panel, ROW = rows, COL = cols, base, .render = render)
     panels <- panels[order(panels$PANEL), , drop = FALSE]
     rownames(panels) <- NULL
 
     # Support for independent argument
+    panels$SCALE_X <- 1L
     if (params$free$x) {
-      if (params$independent$x) {
-        panels$SCALE_X <- seq_nrow(panels)
-      } else {
-        panels$SCALE_X <- panels$COL
-      }
-    } else {
-      panels$SCALE_X <- 1L
+      panels$SCALE_X <- if (params$independent$x) seq_nrow(panels) else panels$COL
     }
-
+    panels$SCALE_Y <- 1L
     if (params$free$y) {
-      if (params$independent$y) {
-        panels$SCALE_Y <- seq_nrow(panels)
-      } else {
-        panels$SCALE_Y <- panels$ROW
-      }
-    } else {
-      panels$SCALE_Y <- 1L
+      panels$SCALE_Y <- if (params$independent$y) seq_nrow(panels) else panels$ROW
     }
     panels
   },
-  setup_aspect_ratio = function(coord, free, theme, ranges) {
-    aspect_ratio <- theme$aspect.ratio
-    if (is.null(aspect_ratio) && !free$x && !free$y) {
-      aspect_ratio <- coord$aspect(ranges[[1]])
-    }
-    if (is.null(aspect_ratio)) {
-      aspect_ratio <- 1
-      attr(aspect_ratio, "respect") <- FALSE
-    } else {
-      attr(aspect_ratio, "respect") <- TRUE
-    }
-    aspect_ratio
+
+  attach_strips = function(self, table, layout, params, theme) {
+    layout <- layout[order(layout$ROW, layout$COL), ]
+    strip <- self$strip
+    strip$setup(layout, params, theme, type = "grid")
+    table <- strip$incorporate_grid(table, params$switch)
+    self$finish_panels(table, layout, params, theme)
   },
-  setup_panel_table = function(panels, layout, space, ranges,
-                               aspect, clip, theme) {
+
+  attach_axes = function(table, layout, ranges, coord, theme, params) {
+    # Setup parameters
+    draw_axes <- params$draw_axes %||% list(x = FALSE, y = FALSE)
+    axis_labels <- params$axis_labels %||% list(x = TRUE, y = TRUE)
+    independent <- params$independent %||% list(x = FALSE, y = FALSE)
+
+    dim <- c(max(layout$ROW), max(layout$COL))
+
+    if (axis_labels$x && !independent$x) {
+      cols <- which(layout$ROW == 1)
+      x_order <- layout$COL
+    } else {
+      cols <- seq_len(nrow(layout))
+      x_order <- as.integer(layout$PANEL[order(layout$ROW, layout$COL)])
+    }
+    if (axis_labels$y && !independent$y) {
+      rows <- which(layout$COL == 1)
+      y_order <- layout$ROW
+    } else {
+      rows <- seq_len(nrow(layout))
+      y_order <- as.integer(layout$PANEL[order(layout$ROW, layout$COL)])
+    }
+
+    ranges <- censor_labels(ranges, layout, axis_labels)
+    axes <- render_axes(ranges[cols], ranges[rows], coord, theme, transpose = TRUE)
+
+    z <- 3L
+    if (!isTRUE(calc_element("axis.ontop", theme) %||% TRUE)) {
+      z <- 0L
+    }
+    mtx <- function(x, o) matrix(x[o], dim[1], dim[2], byrow = TRUE)
+    if (draw_axes$x) {
+      table <- weave_axes(table , lapply(axes$x, mtx, o = x_order), z = z)
+    } else {
+      table <- seam_table(table, axes$x$top, side = "top", name = "axis-t", z = z)
+      table <- seam_table(table, axes$x$bottom, side = "bottom", name = "axis-b", z =z)
+    }
+
+    if (draw_axes$y) {
+      table <- weave_axes(table, lapply(axes$y, mtx, o = y_order), z = z)
+    } else {
+      table <- seam_table(table, axes$y$left, side = "left", name = "axis-l", z = z)
+      table <- seam_table(table, axes$y$right, side = "right", name = "axis-r", z = z)
+    }
+
+    table
+  },
+
+  init_gtable = function(self, panels, layout, theme, ranges, params,
+                         aspect_ratio = NULL) {
     panels[!layout$.render] <- list(zeroGrob())
-    ncol <- max(layout$COL)
-    nrow <- max(layout$ROW)
-    panel_table <- matrix(panels, nrow = nrow, ncol = ncol, byrow = TRUE)
-
-    if (space$x) {
-      ps <- layout$PANEL[layout$ROW == 1]
-      widths <- vapply(ps, function(i) diff(ranges[[i]]$x.range), numeric(1))
-      widths <- unit(widths, "null")
-    } else {
-      widths <- rep(unit(1, "null"), ncol)
-    }
-
-    if (space$y) {
-      ps <- layout$PANEL[layout$COL == 1]
-      heights <- vapply(ps, function(i) diff(ranges[[i]]$y.range), numeric(1))
-      heights <- unit(heights, "null")
-    } else {
-      heights <- rep(unit(1 * abs(aspect), "null"), nrow)
-    }
-
-    panel_table <- gtable(
-      widths = widths,
-      heights = heights,
-      respect = attr(aspect, "respect")
+    ggproto_parent(FacetGrid, self)$init_gtable(
+      panels = panels, layout = layout, theme = theme, ranges = ranges,
+      params = params, aspect_ratio = aspect_ratio
     )
-    panel_table <- gtable_add_grob(
-      panel_table, panels,
-      t = layout$ROW, l = layout$COL,
-      z = 1, clip = clip,
-      name = paste0(
-        "panel-", rep(seq_len(nrow), ncol), "-", rep(seq_len(ncol), each = nrow)
-      )
-    )
-    panel_table <- gtable_add_col_space(
-      panel_table, calc_element("panel.spacing.x", theme)
-    )
-    panel_table <- gtable_add_row_space(
-      panel_table, calc_element("panel.spacing.y", theme)
-    )
-    panel_table
-  },
-  attach_axes = function(panel_table, axes) {
-    sizes <- .measure_axes(axes)
-    panel_table <- weave_tables_row(
-      panel_table, axes$top, -1, sizes$top, "axis-t", 3
-    )
-    panel_table <- weave_tables_row(
-      panel_table, axes$bottom, 0, sizes$bottom, "axis-b", 3
-    )
-    panel_table <- weave_tables_col(
-      panel_table, axes$left, -1, sizes$left, "axis-l", 3
-    )
-    panel_table <- weave_tables_col(
-      panel_table, axes$right, 0, sizes$right, "axis-r", 3
-    )
-    panel_table
   },
 
-  setup_axes =  function(axes, empty, position, layout, params) {
-    dim <- dim(empty)
-    nrow <- dim[1]
-    ncol <- dim[2]
-
-    # Initialise empty axes
-    top <- bottom <- left <- right <- empty
-    # Fill axes by scale ID
-    top[position]    <- axes$x$top[position]
-    bottom[position] <- axes$x$bottom[position]
-    left[position]   <- axes$y$left[position]
-    right[position]  <- axes$y$right[position]
-
-    repeat_x <- params$independent$x | params$axes$x
-    repeat_y <- params$independent$y | params$axes$y
-
-    # Remove redundant axes if they don't need to be repeated
-    if (!repeat_x) {
-      top[-1, ] <- list(zeroGrob())
-      bottom[-nrow, ] <- list(zeroGrob())
-    }
-    if (!repeat_y) {
-      left[, -1] <- list(zeroGrob())
-      right[, -ncol] <- list(zeroGrob())
-    }
-
-    # Purge labels from redundant axes
-    if (params$axes$x && params$rmlab$x && !params$independent$x) {
-      top[-1, ]       <- lapply(top[-1, ],       purge_guide_labels)
-      bottom[-nrow, ] <- lapply(bottom[-nrow, ], purge_guide_labels)
-    }
-    if (params$axes$y && params$rmlab$y && !params$independent$y) {
-      left[, -1]     <- lapply(left[, -1],     purge_guide_labels)
-      right[, -ncol] <- lapply(right[, -ncol], purge_guide_labels)
-    }
-    list(top = top, bottom = bottom, left = left, right = right)
-  },
   finish_panels = function(self, panels, layout, params, theme) {
     panels
-  },
-  draw_panels = function(
-    panels, layout,
-    x_scales, y_scales,
-    ranges, coord, data, theme, params, self
-  ) {
-    if ((params$free$x || params$free$y) && !coord$is_free()) {
-      cli::cli_abort("{.fn {snake_class(coord)}} doesn't support free scales.")
-    }
-    strip <- self$strip
-    cols <- which(layout$ROW == 1)
-    rows <- which(layout$COL == 1)
-    ncol <- max(layout$COL)
-    nrow <- max(layout$ROW)
-    empty_table <- matrix(list(zeroGrob()), nrow = nrow, ncol = ncol)
-
-    panel_pos <- as.vector(matrix(as.integer(layout$PANEL),
-                                  nrow = nrow, ncol = ncol, byrow = TRUE))
-
-    axes <- render_axes(ranges[panel_pos], ranges[panel_pos],
-                        coord, theme, transpose = TRUE)
-    axes <- self$setup_axes(axes, empty_table, panel_pos, layout, params)
-
-
-    aspect_ratio <- self$setup_aspect_ratio(coord, params$free, theme, ranges)
-
-    panel_table <- self$setup_panel_table(
-      panels, layout, params$space_free, ranges, aspect_ratio, coord$clip, theme
-    )
-    panel_table <- self$attach_axes(panel_table, axes)
-
-    strip$setup(layout, params, theme, type = "grid")
-    panel_table <- strip$incorporate_grid(panel_table, params$switch)
-
-    self$finish_panels(panels = panel_table, layout = layout,
-                       params = params, theme = theme)
   }
 )
 
 # Helpers -----------------------------------------------------------------
 
-.validate_independent <- function(independent, free, space_free, rmlab) {
+.validate_independent <- function(independent, free, space_free, axes, axis_labels, call = caller_env()) {
   if (independent$x) {
     if (!free$x) {
       cli::cli_abort(
-        "{.field x} cannot be independent if scales are not free."
+        "{.field x} cannot be independent if scales are not free.",
+        call = call
       )
     }
     if (space_free$x) {
       cli::cli_warn(c(
         "{.field x} cannot have free space if axes are independent.",
         i = "Overriding {.arg space} for {.field x} to {.val FALSE}."
-      ))
+      ), call = call)
       space_free$x <- FALSE
     }
-    if (rmlab$x) {
+    if (!axis_labels$x) {
       cli::cli_warn(c(
         "x-axes must be labelled if they are independent.",
-        i = "Overriding {.arg remove_labels} for {.field x} to {.val FALSE}."
-      ))
-      rmlab$x <- FALSE
+        i = "Overriding {.arg axis.labels} for {.field x} to {.val TRUE}."
+      ), call = call)
+      axis_labels$x <- TRUE
     }
+    axes$x <- TRUE
   }
   if (independent$y) {
     if (!free$y) {
       cli::cli_abort(
-        "{.field y} cannot be independent if scales are not free."
+        "{.field y} cannot be independent if scales are not free.",
+        call = call
       )
     }
     if (space_free$y) {
       cli::cli_warn(c(
         "{.field y} cannot have free space if axes are independent.",
         i = "Overriding {.arg space} for {.field y} to {.val FALSE}."
-      ))
+      ), call = call)
       space_free$y <- FALSE
     }
-    if (rmlab$y) {
+    if (!axis_labels$y) {
       cli::cli_warn(c(
         "y-axes must be labelled if they are independent.",
-        i = "Overriding {.arg remove_labels} for {.field y} to {.val FALSE}."
-      ))
-      rmlab$y <- FALSE
+        i = "Overriding {.arg axis.labels} for {.field y} to {.val TRUE}."
+      ), call = call)
+      axis_labels$y <- TRUE
     }
+    axes$y <- TRUE
   }
   list(independent = independent,
        free = free,
        space_free = space_free,
-       rmlab = rmlab)
+       draw_axes = axes,
+       axis_labels = axis_labels)
+}
+
+purge_guide_labels <- function(guide) {
+  if (is.zero(guide)) {
+    return(guide)
+  }
+
+  is_axis <- which(names(guide$children) == "axis")
+  axis <- guide$children[[is_axis]]
+
+  dim <- dim(axis)
+  is_label <- vapply(axis$grobs, inherits, logical(1),
+                     what = c("titleGrob", "richtext_grob", "zeroGrob"))
+
+  axis$layout <- axis$layout[!is_label, , drop = FALSE]
+  axis$grobs <- axis$grobs[!is_label]
+  axis <- gtable_trim(axis)
+
+  guide$children[[is_axis]] <- axis
+  guide$width  <- guide$vp$width  <- sum(axis$widths)
+  guide$height <- guide$vp$height <- sum(axis$heights)
+  guide
+}
+
+.match_facet_arg <- function(value, options, x = 2, y = 3, both = 4, neither = 1,
+                             nm = deparse(substitute(value)), call = caller_env()) {
+  if (is.logical(value) && length(value) == 1 && !is.na(value)) {
+    if (value) {
+      value <- options[both]
+    } else {
+      value <- options[neither]
+    }
+  } else {
+    value <- rlang::arg_match0(value, options, arg_nm = nm, error_call = call)
+  }
+  list(
+    x = any(value %in% options[c(x, both)]),
+    y = any(value %in% options[c(y, both)])
+  )
+}
+
+.measure_axes <- function(axes) {
+  top    <- unit(apply(axes$top,    1, max_height, value_only = TRUE), "cm")
+  bottom <- unit(apply(axes$bottom, 1, max_height, value_only = TRUE), "cm")
+  left   <- unit(apply(axes$left,   2, max_width,  value_only = TRUE), "cm")
+  right  <- unit(apply(axes$right,  2, max_width,  value_only = TRUE), "cm")
+  list(top = top, bottom = bottom, left = left, right = right)
+}
+
+seam_table <- function(table, grobs = NULL, side, shift = 1, name, z = 1,
+                       clip = "off", spacing = NULL) {
+  if (is.null(grobs)) {
+    return(table)
+  }
+  panel_col <- panel_cols(table)
+  panel_row <- panel_rows(table)
+  row <- switch(
+    side,
+    bottom = max(panel_row$b) + shift - 1L,
+    top    = min(panel_row$t) - shift,
+    panel_row$t
+  )
+  col <- switch(
+    side,
+    right = max(panel_col$r) + shift - 1L,
+    left  = min(panel_col$l) - shift,
+    panel_col$l
+  )
+  if (!is.null(spacing)) {
+    table <- switch(
+      side,
+      bottom = , top = gtable_add_rows(table, spacing, row),
+      left = , right = gtable_add_cols(table, spacing, col)
+    )
+    row <- row + as.numeric(side == "bottom")
+    col <- col + as.numeric(side == "right")
+  }
+  table <- switch(
+    side,
+    bottom = , top = gtable_add_rows(table, max_height(grobs), row),
+    left = , right = gtable_add_cols(table, max_width(grobs), col)
+  )
+  name <- paste(name, seq_along(grobs), sep = "-")
+  row <- row + as.numeric(side %in% c("top", "bottom"))
+  col <- col + as.numeric(side %in% c("left", "right"))
+  gtable_add_grob(
+    table, grobs,
+    t = row, l = col, name = name, z = z, clip = clip
+  )
 }

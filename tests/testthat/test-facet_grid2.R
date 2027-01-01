@@ -5,7 +5,7 @@ grab_axis <- function(gt, where = "b") {
 }
 
 test_that("facet_grid2 can duplicate axes and remove labels", {
-  test <- p + facet_grid2(vs ~ am, axes = "all", remove_labels = "y")
+  test <- p + facet_grid2(vs ~ am, axes = "all", axis.labels = "all_x")
   test <- ggplotGrob(test)
 
   b <- grab_axis(test, "b")
@@ -18,21 +18,19 @@ test_that("facet_grid2 can duplicate axes and remove labels", {
   expect_length(l, 4)
   expect_true(all(ltest))
 
-  b <- vapply(b, function(x){length(x$children[[2]]$grobs)}, integer(1))
-  l <- vapply(l, function(x){length(x$children[[2]]$grobs)}, integer(1))
+  n_nonzero <- function(x) sum(!vapply(x, is.zero, logical(1)))
+  b <- vapply(b, function(x){n_nonzero(x$children[[2]]$grobs)}, integer(1))
+  l <- vapply(l, function(x){n_nonzero(x$children[[2]]$grobs)}, integer(1))
 
-  if (!new_guide_system) {
-    expect_equal(b, c(2L, 2L, 2L, 2L))
-    expect_equal(l, c(1L, 1L, 2L, 2L))
-  } else {
-    expect_equal(b, c(3L, 3L, 3L, 3L))
-    expect_equal(l, c(1L, 1L, 3L, 3L))
-  }
+  expect_equal(b, c(2L, 2L, 2L, 2L))
+  expect_equal(l, c(1L, 1L, 2L, 2L))
 })
 
 test_that("facet_grid2 can have free and independent scales", {
   test <- p + facet_grid2(vs ~ am, scales = "free", independent = "all")
   ctrl <- p + facet_grid2(vs ~ am, scales = "free", independent = "none")
+
+  vdiffr::expect_doppelganger("independent axes", test)
 
   test <- ggplot_build(test)
   ctrl <- ggplot_build(ctrl)
@@ -85,7 +83,7 @@ test_that("facet_grid2 can use `render_empty` to omit panels", {
   expect_true(!any(null_zero))
 
   test_zero <- vapply(case_test$grobs[is_panel_test], inherits, what = "zeroGrob", logical(1))
-  expect_equal(test_zero, c(rep(FALSE, 7), TRUE, FALSE))
+  expect_equal(test_zero, c(rep(FALSE, 5), TRUE, rep(FALSE, 3)))
 
 })
 
@@ -100,11 +98,11 @@ test_that("facet_grid2 warns about inappropriate arguments", {
   )
   expect_snapshot_warning(
     facet_grid2(vs ~ am, independent = "x", scales = "free_x",
-                remove_labels = "x")
+                axis.labels = "all_y")
   )
   expect_snapshot_warning(
     facet_grid2(vs ~ am, independent = "y", scales = "free_y",
-                remove_labels = "y")
+                axis.labels = "all_x")
   )
 })
 

@@ -321,12 +321,10 @@ Strip <- ggproto(
 
   # Receives panels and parameters from facet, then adds
   incorporate_wrap = function(self, panels, position,
-                              clip = "off", sizes) {
+                              clip = "off") {
 
     # Setup padding
-    strip_padding <- self$elements$padding
-    padding  <- sizes[[position]]
-    padding[as.numeric(padding) != 0] <- strip_padding
+    padding <- self$elements$padding
 
     # Setup parameters
     strip <- unlist(unname(self$strips), recursive = FALSE)[[position]]
@@ -386,6 +384,7 @@ Strip <- ggproto(
 
     pos_cols <- panels$layout[grepl("^panel-", panels$layout$name), ,
                               drop = FALSE]
+    pos_cols <- pos_cols[order(pos_cols$t, pos_cols$l), ]
 
     if (switch_x) {
       strip  <- strips$x$bottom$grobs
@@ -414,9 +413,9 @@ Strip <- ggproto(
       )
     }
 
-    # pos_rows <- panel_rows(panels)
     pos_rows <- panels$layout[grepl("^panel-", panels$layout$name), ,
                               drop = FALSE]
+    pos_rows <- pos_rows[order(pos_rows$t, pos_rows$l), ]
 
     if (switch_y) {
       strip  <- strips$y$left$grobs

@@ -187,25 +187,21 @@ axis_label_priority_between <- function(x, y) {
     axis_label_priority_between(mid, y))
 }
 
-reshape_add_margins = function(df, vars, margins = TRUE, margin_nm = "(all)") {
+reshape_add_margins = function (df, vars, margins = TRUE) {
   margin_vars <- reshape_margins(vars, margins)
-  if (length(margin_vars) == 0) {
+  if (length(margin_vars) == 0)
     return(df)
-  }
-  add_all <- function(x) {
+  addAll <- function(x) {
     x <- addNA(x, TRUE)
-    factor(x, levels = c(levels(x), margin_nm), exclude = NULL)
+    factor(x, levels = c(levels(x), "(all)"), exclude = NULL)
   }
   vars <- unique0(unlist(margin_vars))
-  df[vars] <- lapply(df[vars], add_all)
+  df[vars] <- lapply(df[vars], addAll)
   rownames(df) <- NULL
-  margin_dfs <- lapply(
-    margin_vars,
-    function(vars) {
-      df[vars] <- rep(list(factor(margin_nm)), length(vars))
-      df
-    }
-  )
+  margin_dfs <- lapply(margin_vars, function(vars) {
+    df[vars] <- rep(list(factor("(all)")), length(vars))
+    df
+  })
   vec_rbind(!!!margin_dfs)
 }
 
@@ -518,4 +514,88 @@ on_load(
     is_ggproto <- getFromNamespace("is_ggproto", asNamespace("ggplot2"))
   }
 )
+
+check_facet_vars <- function(..., name) {
+  vars_names <- c(...)
+  reserved_names <- c("PANEL", "ROW", "COL", "SCALE_X", "SCALE_Y")
+  problems <- intersect(vars_names, reserved_names)
+  if (length(problems) == 0) {
+    return(invisible())
+  }
+  cli::cli_abort(c(
+    "{.val {problems}} {?is/are} not {?an/} allowed name{?/s} for faceting variables.",
+    i = "Change the name of your data columns to not be {.or {.str {reserved_names}}}."
+  ), call = call2(name))
+}
+
+convertInd <- function(row, col, nrow) {
+  (col - 1) * nrow + row
+}
+
+vec_ave <- function(x, by, fn, ...) {
+  idx <- vec_group_loc(by)$loc
+  list_unchop(lapply(vec_chop(x, indices = idx), FUN = fn, ...), indices = idx)
+}
+
+censor_labels <- function(ranges, layout, labels) {
+  if (labels$x && labels$y) {
+    return(ranges)
+  }
+  draw <- matrix(
+    TRUE, nrow(layout), 4,
+    dimnames = list(NULL, c("top", "bottom", "left", "right"))
+  )
+  if (!labels$x) {
+    xmax <- vec_ave(layout$ROW, layout$COL, max)
+    xmin <- vec_ave(layout$ROW, layout$COL, min)
+    draw[which(layout$ROW != xmax), "bottom"] <- FALSE
+    draw[which(layout$ROW != xmin), "top"] <- FALSE
+  }
+  if (!labels$y) {
+    ymax <- vec_ave(layout$COL, layout$ROW, max)
+    ymin <- vec_ave(layout$COL, layout$ROW, min)
+    draw[which(layout$COL != ymax), "right"] <- FALSE
+    draw[which(layout$COL != ymin), "left"] <- FALSE
+  }
+  for (i in seq_along(ranges)) {
+    ranges[[i]]$draw_labels <- as.list(draw[i, ])
+  }
+  ranges
+}
+
+weave_axes <- function(panels, axes, empty = NULL, z = 3L) {
+  empty <- which(empty %||% matrix(logical(), 0, 0), arr.ind = TRUE)
+  sides <- match(names(axes), c("top", "right", "bottom", "left"))
+  margin <- c(1L, 2L, 1L, 2L)[sides]
+  shift  <- c(1L, -1L, -1L, 1L)[sides]
+  sizes <- Map(
+    measure_axes,
+    axis = axes, margin = margin, shift = shift,
+    MoreArgs = list(empty_idx = empty)
+  )
+  names <- paste0("axis-", substr(names(axes), 1, 1))
+  shift <- c(-1L, 0L, 0L, -1L)[sides]
+  weave <- list(weave_tables_row, weave_tables_col)[c(1, 2, 1, 2)][sides]
+  for (i in seq_along(axes)) {
+    panels <- weave[[i]](panels, axes[[i]], shift[i], sizes[[i]], names[i], z = z)
+  }
+  panels
+}
+
+measure_axes <- function(empty_idx, axis, margin = 1L, shift = 0) {
+  dim <- dim(axis)
+  measure <- switch(margin, height_cm, width_cm)
+  cm <- matrix(measure(axis), dim[1], dim[2])
+  if (nrow(empty_idx) > 0 && shift != 0) {
+    set_zero <- empty_idx
+    set_zero[, margin] <- set_zero[, margin] + shift
+    keep <- set_zero[, margin] <= dim[margin] & set_zero[, margin] > 0
+    set_zero <- set_zero[keep, , drop = FALSE]
+  } else {
+    set_zero <- matrix(integer(), nrow = 0, ncol = 2)
+  }
+  cm[set_zero] <- 0
+  unit(apply(cm, margin, max), "cm")
+}
+
 # nocov end

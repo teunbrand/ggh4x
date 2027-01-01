@@ -19,10 +19,10 @@
 ---
 
     x-axes must be labelled if they are independent.
-    i Overriding `remove_labels` for x to "FALSE".
+    i Overriding `axis.labels` for x to "TRUE".
 
 ---
 
     y-axes must be labelled if they are independent.
-    i Overriding `remove_labels` for y to "FALSE".
+    i Overriding `axis.labels` for y to "TRUE".
 
