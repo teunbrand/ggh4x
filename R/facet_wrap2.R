@@ -162,6 +162,151 @@ new_wrap_facets <- function(
 FacetWrap2 <- ggproto(
   "FacetWrap2", FacetWrap,
 
+  draw_panels = function (self, panels, layout, x_scales, y_scales, ranges, coord,
+                          data, theme, params) {
+
+    nrow <- params$dim[1] %||% max(layout$.TOP, layout$.BOTTOM, layout$ROW)
+    ncol <- params$dim[2] %||% max(layout$.LEFT, layout$.RIGHT, layout$COL)
+    empty <- which(empty_cells(layout, nrow, ncol), arr.ind = TRUE)
+
+    if (nrow(empty) > 0) {
+      dummy_layout <- layout[0, ]
+      dummy_layout[seq_nrow(empty), ] <- NA
+      dummy_layout[, c("ROW", "COL")] <- empty[, c("row", "col")]
+      layout <- vec_rbind(layout, dummy_layout)
+      panels <- c(panels, rep(list(zeroGrob()), nrow(empty)))
+    }
+
+    ggproto_parent(FacetWrap, self)$draw_panels(
+      panels = panels,
+      layout = layout, ranges = ranges, coord = coord, theme = theme,
+      params = params
+    )
+  },
+
+  attach_axes = function(table, layout, ranges, coord, theme, params) {
+
+    draw_axes   <- params$draw_axes   %||% list(x = FALSE, y = FALSE)
+    axis_labels <- params$axis_labels %||% list(x = TRUE,  y = TRUE)
+    free <- params$free %||% list(x = FALSE, y = FALSE)
+    zero <- list(zeroGrob())
+
+    ranges <- censor_labels(ranges, layout, axis_labels)
+    original <- render_axes(ranges, ranges, coord, theme, transpose = TRUE)
+
+    # Sort axes
+    x_order <- if (axis_labels$x) layout$SCALE_X else seq_len(nrow(layout))
+    y_order <- if (axis_labels$y) layout$SCALE_Y else seq_len(nrow(layout))
+    original$x <- lapply(original$x, `[`, i = x_order)
+    original$y <- lapply(original$y, `[`, i = y_order)
+
+    # Setup matrices for axes
+    nrow <- params$dim[1] %||% max(layout$.TOP, layout$.BOTTOM, layout$ROW)
+    ncol <- params$dim[2] %||% max(layout$.LEFT, layout$.RIGHT, layout$COL)
+    index <- convertInd(layout$ROW, layout$COL, nrow)
+    empty <- matrix(zero, nrow, ncol)
+    top <- bottom <- left <- right <- empty
+
+    # Fill axis matrices
+    top[index]    <- replace_null(original$x$top, zero)
+    bottom[index] <- replace_null(original$x$bottom, zero)
+    left[index]   <- replace_null(original$y$left, zero)
+    right[index]  <- replace_null(original$y$right, zero)
+
+    # Suppress interior axes
+    if (!(free$x || draw_axes$x)) {
+      rows <- row(empty)[index]
+      top[-min(rows), ] <- zero
+      bottom[-max(rows), ] <- zero
+    }
+    if (!(free$y || draw_axes$y)) {
+      cols <- col(empty)[index]
+      left[, -min(cols)] <- zero
+      right[, -max(cols)] <- zero
+    }
+
+    z <- 3L
+    if (!isTRUE(calc_element("axis.ontop", theme) %||% TRUE)) {
+      z <- 0L
+    }
+
+    empty <- matrix(TRUE, nrow, ncol)
+    empty[index[!is.na(layout$PANEL)]] <- FALSE
+
+    if (!any(empty)) {
+      axes <- list(top = top, bottom = bottom, left = left, right = right)
+      return(weave_axes(table, axes, empty, z = z))
+    }
+
+    matched <- vec_match(
+      data_frame0(ROW = as.vector(row(empty)), COL = as.vector(col(empty))),
+      layout[, c("ROW", "COL")]
+    )
+
+    empty_bottom <- which(apply(empty,   2, function(x) c(diff(x) == 1, FALSE)))
+    empty_top    <- which(apply(empty,   2, function(x) c(FALSE, diff(x) == -1)))
+    empty_right  <- which(t(apply(empty, 1, function(x) c(diff(x) == 1, FALSE))))
+    empty_left   <- which(t(apply(empty, 1, function(x) c(FALSE, diff(x) == -1))))
+
+    inside <- (theme$strip.placement %||% "inside") == "inside"
+    strip <- params$strip.position %||% "top"
+    clash <- c(top = FALSE, bottom = FALSE, left = FALSE, right = FALSE)
+
+    if (length(empty_bottom) > 0) {
+      x_axes <- original$x$bottom[matched[empty_bottom]]
+      clash["bottom"] <- strip == "bottom" &&
+        !inside &&
+        !free$x &&
+        !all(vapply(x_axes, is_zero, logical(1)))
+      if (!clash["bottom"]) {
+        bottom[empty_bottom] <- x_axes
+      }
+    }
+
+    if (length(empty_top) > 0) {
+      x_axes <- original$x$top[matched[empty_top]]
+      clash["top"] <- strip == "top" &&
+        !inside &&
+        !free$x &&
+        !all(vapply(x_axes, is_zero, logical(1)))
+      if (!clash["top"]) {
+        top[empty_top] <- x_axes
+      }
+    }
+
+    if (length(empty_right) > 0) {
+      y_axes <- original$y$right[matched[empty_right]]
+      clash["right"] <- strip == "right" &&
+        !inside &&
+        !free$y &&
+        !all(vapply(y_axes, is_zero, logical(1)))
+      if (!clash["right"]) {
+        right[empty_right] <- y_axes
+      }
+    }
+
+    if (length(empty_left) > 0) {
+      y_axes <- original$y$left[matched[empty_left]]
+      clash["left"] <- strip == "left" &&
+        !inside &&
+        !free$y &&
+        !all(vapply(y_axes, is_zero, logical(1)))
+      if (!clash["left"]) {
+        left[empty_left] <- y_axes
+      }
+    }
+
+    if (any(clash)) {
+      cli::cli_warn(
+        "Suppressing axis rendering when \\
+        {.code strip.position =\"{strip}\"} and \\
+        {.code strip.placement = \"outside\".}"
+      )
+    }
+    axes <- list(top = top, bottom = bottom, left = left, right = right)
+    weave_axes(table, axes, empty, z = z)
+  },
+
   init_gtable = function(panels, layout, theme, ranges, params,
                          aspect_ratio = NULL) {
     aspect <- abs(aspect_ratio %||% 1)
@@ -221,6 +366,11 @@ FacetWrap2 <- ggproto(
   },
 
   attach_strips = function(self, table, layout, params, theme) {
+    # Strip layout logic need panel IDs in layout space, not in data space.
+    keep <- !is.na(layout$PANEL)
+    layout$PANEL <- seq_nrow(layout)
+    layout <- layout[keep, ]
+
     strip <- self$strip
     strip$setup(layout, params, theme, type = "wrap")
     clip <- calc_element("strip.clip", theme) %||% "inherit"
@@ -234,3 +384,25 @@ FacetWrap2 <- ggproto(
     panels
   }
 )
+
+# The main difference in axis treatment between FacetWrap and FacetWrap2 is that
+# we preventively bookkeep more accurately for FacetManual
+empty_cells <- function(layout, nrow, ncol) {
+  empty <- matrix(TRUE, nrow, ncol)
+  t <- layout$.TOP    %||% layout$ROW
+  b <- layout$.BOTTOM %||% layout$ROW
+  l <- layout$.LEFT   %||% layout$COL
+  r <- layout$.RIGHT  %||% layout$COL
+  for (i in seq_nrow(layout)) {
+    j <- t[i]:b[i]
+    k <- l[i]:r[i]
+    empty[j, k] <- FALSE
+  }
+  empty
+}
+
+replace_null <- function(x, replacement) {
+  x[vapply(x, is.null, logical(1))] <- replacement
+  x
+}
+

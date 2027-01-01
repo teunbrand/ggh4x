@@ -264,8 +264,6 @@ add_nest_indicator <- function(panels, params, theme) {
 
   active <- unit(c(0, 1), "npc") + c(1, -1) * params$resect
 
-  # browser()
-
   h_strip <- layout
   if (!solo) {
     h_strip <- h_strip[h_strip$l != h_strip$r,]
