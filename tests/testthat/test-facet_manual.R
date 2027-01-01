@@ -111,4 +111,16 @@ test_that("facet_manual maps NA and ordered faceting variables to panels", {
   expect_equal(ld$PANEL, factor(1:3))
 })
 
+test_that("manual facets respect layer layouts across gaps", {
+  data <- data.frame(x = 1:3)
+  p <- ggplot(data, aes(x, x)) + facet_manual(vars(x), "A#\nBC")
+  selected <- layer_data(p + geom_point(layout = c(1L, 3L)))
+  expect_equal(as.integer(selected$PANEL), c(1L, 3L))
+  expect_equal(selected$x, c(1, 3))
+
+  repeated <- layer_data(p + geom_point(layout = "fixed"))
+  expect_equal(as.integer(repeated$PANEL), rep(1:3, each = 3))
+  expect_equal(repeated$x, rep(1:3, 3))
+})
+
 # Visual tests ------------------------------------------------------------
