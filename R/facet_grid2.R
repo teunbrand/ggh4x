@@ -111,8 +111,9 @@ facet_grid2 <- function(
   switch  = NULL,
   drop    = TRUE,
   margins = FALSE,
-  render_empty = TRUE,
+  empty_panels = "show",
   strip = "vanilla",
+  render_empty = deprecated(),
   remove_labels = deprecated()
 ) {
   new_grid_facets(
@@ -120,8 +121,8 @@ facet_grid2 <- function(
     scales = scales, space = space, axes = axes, axis_labels = axis.labels,
     indy = independent,
     shrink = shrink, labeller = labeller, as.table = as.table, switch = switch,
-    drop = drop, margins = margins, render_empty = render_empty, strip = strip,
-    rmlab = remove_labels,
+    drop = drop, margins = margins, empty_panels = empty_panels, strip = strip,
+    rmlab = remove_labels, render_empty = render_empty,
     super = FacetGrid2
   )
 }
@@ -132,8 +133,9 @@ new_grid_facets <- function(
   rows, cols,
   scales, space, axes, axis_labels, indy,
   shrink, labeller, as.table, switch,
-  drop, margins, render_empty, strip,
+  drop, margins, empty_panels, strip,
   params = list(), rmlab = deprecated(), super = FacetGrid2,
+  render_empty = deprecated(),
   call = caller_env()
 ) {
   # Deprecations
@@ -157,6 +159,19 @@ new_grid_facets <- function(
       axis_labels <- !rmlab
     }
   }
+  if (lifecycle::is_present(render_empty)) {
+    lifecycle::deprecate_soft(
+      "0.4.0",
+      I("The `render_empty` argument"),
+      I("`empty_panels`"), env = call, user_env = caller_env(2)
+    )
+    if (isTRUE(render_empty)) {
+      empty_panels <- "show"
+    } else if (isFALSE(render_empty)) {
+      empty_panels <- "hide"
+    }
+  }
+  check_option(empty_panels, c("show", "hide", "snap"), call = call)
 
   prototype <- facet_grid(rows = rows, cols = cols)$params
 
@@ -187,7 +202,7 @@ new_grid_facets <- function(
     as.table = as.table,
     switch = switch,
     drop = drop,
-    render_empty = !isFALSE(render_empty)
+    empty_panels = empty_panels
   ))
 
   ggproto(
@@ -255,7 +270,7 @@ FacetGrid2 <- ggproto(
     base <- unique0(base)
 
     # Handle empty rendering
-    if (!(params$render_empty %||% TRUE)) {
+    if (isTRUE(params$empty_panels %in% c("snap", "hide"))) {
       universe <- self$vars_combine(data, params$plot_env, c(rows, cols), drop = params$drop)
       render <- vec_in(base, universe)
     } else {
@@ -344,6 +359,9 @@ FacetGrid2 <- ggproto(
     } else {
       table <- seam_table(table, axes$y$left, side = "left", name = "axis-l", z = z)
       table <- seam_table(table, axes$y$right, side = "right", name = "axis-r", z = z)
+    }
+    if (identical(params$empty_panels, "snap")) {
+      table <- snap_axes(table)
     }
 
     table
@@ -506,4 +524,44 @@ seam_table <- function(table, grobs = NULL, side, shift = 1, name, z = 1,
     table, grobs,
     t = row, l = col, name = name, z = z, clip = clip
   )
+}
+
+snap_axes <- function(table) {
+  layout <- table$layout
+  empty <- vapply(table$grobs, is.zero, logical(1))
+
+  panels <- layout[!empty & startsWith(layout$name, "panel"), ]
+
+  rows <- sort(unique(panels$t))
+  cols <- sort(unique(panels$l))
+
+  # Figure out extent of each row/column
+  t <- vapply(split(panels$t, panels$l), min, numeric(1))[as.character(cols)]
+  b <- vapply(split(panels$b, panels$l), max, numeric(1))[as.character(cols)]
+  l <- vapply(split(panels$l, panels$t), min, numeric(1))[as.character(rows)]
+  r <- vapply(split(panels$r, panels$t), max, numeric(1))[as.character(rows)]
+
+  # Handle bottom axes
+  idx <- startsWith(layout$name, "axis-b")
+  for (col in cols) {
+    layout[idx & layout$l == col, c("t", "b")] <- b[as.character(col)] + 1
+  }
+
+  idx <- startsWith(layout$name, "axis-t")
+  for (col in cols) {
+    layout[idx & layout$l == col, c("t", "b")] <- t[as.character(col)] - 1
+  }
+
+  idx <- startsWith(layout$name, "axis-l")
+  for (row in rows) {
+    layout[idx & layout$t == row, c("l", "r")] <- l[as.character(row)] - 1
+  }
+
+  idx <- startsWith(layout$name, "axis-r")
+  for (row in rows) {
+    layout[idx & layout$t == row, c("l", "r")] <- r[as.character(row)] + 1
+  }
+
+  table$layout <- layout
+  table
 }
