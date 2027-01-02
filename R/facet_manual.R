@@ -469,6 +469,28 @@ restrict_axes <- function(axes, position, by, which_fun = min,
   axes
 }
 
+purge_guide_labels <- function(guide) {
+  if (is.zero(guide)) {
+    return(guide)
+  }
+
+  is_axis <- which(names(guide$children) == "axis")
+  axis <- guide$children[[is_axis]]
+
+  dim <- dim(axis)
+  is_label <- vapply(axis$grobs, inherits, logical(1),
+                     what = c("titleGrob", "richtext_grob", "zeroGrob"))
+
+  axis$layout <- axis$layout[!is_label, , drop = FALSE]
+  axis$grobs <- axis$grobs[!is_label]
+  axis <- gtable_trim(axis)
+
+  guide$children[[is_axis]] <- axis
+  guide$width  <- guide$vp$width  <- sum(axis$widths)
+  guide$height <- guide$vp$height <- sum(axis$heights)
+  guide
+}
+
 do_purge <- function(a, b, check_disjoint = FALSE) {
   ab  <- vec_unique(data_frame0(a = a, b = b))
   a   <- unname(ab$a)

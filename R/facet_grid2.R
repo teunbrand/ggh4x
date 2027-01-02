@@ -431,28 +431,6 @@ FacetGrid2 <- ggproto(
        axis_labels = axis_labels)
 }
 
-purge_guide_labels <- function(guide) {
-  if (is.zero(guide)) {
-    return(guide)
-  }
-
-  is_axis <- which(names(guide$children) == "axis")
-  axis <- guide$children[[is_axis]]
-
-  dim <- dim(axis)
-  is_label <- vapply(axis$grobs, inherits, logical(1),
-                     what = c("titleGrob", "richtext_grob", "zeroGrob"))
-
-  axis$layout <- axis$layout[!is_label, , drop = FALSE]
-  axis$grobs <- axis$grobs[!is_label]
-  axis <- gtable_trim(axis)
-
-  guide$children[[is_axis]] <- axis
-  guide$width  <- guide$vp$width  <- sum(axis$widths)
-  guide$height <- guide$vp$height <- sum(axis$heights)
-  guide
-}
-
 .match_facet_arg <- function(value, options, x = 2, y = 3, both = 4, neither = 1,
                              nm = deparse(substitute(value)), call = caller_env()) {
   if (is.logical(value) && length(value) == 1 && !is.na(value)) {
@@ -468,14 +446,6 @@ purge_guide_labels <- function(guide) {
     x = any(value %in% options[c(x, both)]),
     y = any(value %in% options[c(y, both)])
   )
-}
-
-.measure_axes <- function(axes) {
-  top    <- unit(apply(axes$top,    1, max_height, value_only = TRUE), "cm")
-  bottom <- unit(apply(axes$bottom, 1, max_height, value_only = TRUE), "cm")
-  left   <- unit(apply(axes$left,   2, max_width,  value_only = TRUE), "cm")
-  right  <- unit(apply(axes$right,  2, max_width,  value_only = TRUE), "cm")
-  list(top = top, bottom = bottom, left = left, right = right)
 }
 
 seam_table <- function(table, grobs = NULL, side, shift = 1, name, z = 1,
